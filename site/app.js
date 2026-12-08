@@ -383,8 +383,7 @@ async function hydratePaperList(pagePapers) {
 async function loadPaperDetails(year) {
   if (state.paperDetailsByYear.has(year)) return state.paperDetailsByYear.get(year);
   if (!state.paperDetailRequests.has(year)) {
-    const request = fetch(`data/paper-details/${year}.json.gz`)
-      .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+    const request = loadJSON(`data/paper-details/${year}.json.gz`)
       .then(details => { state.paperDetailsByYear.set(year, details); return details; })
       .catch(error => { state.paperDetailRequests.delete(year); throw error; });
     state.paperDetailRequests.set(year, request);
