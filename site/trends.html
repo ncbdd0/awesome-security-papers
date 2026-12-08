@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>年度趋势 · Awesome Security Papers</title>
+  <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
+  <link rel="stylesheet" href="styles.css?v=19">
+</head>
+<body data-page="trends">
+  <header class="topbar">
+    <a class="brand" href="./"><strong>Awesome Security Papers</strong></a>
+    <nav class="topnav" aria-label="站点导航">
+      <a href="./" data-nav="home">首页</a>
+      <a href="directions.html" data-nav="directions">研究方向</a>
+      <a href="library.html" data-nav="library">论文库</a>
+      <a href="trends.html" data-nav="trends" class="active">年度趋势</a>
+      <a href="genealogy.html" data-nav="genealogy">作者与合作</a>
+      <a href="sources.html" data-nav="sources">数据来源</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero compact">
+      <h1>年度趋势：<span>论文数量变化</span></h1>
+    </section>
+
+    <section class="trends-overall">
+      <div class="trend-controls" role="group" aria-label="趋势筛选">
+        <label class="select-item"><span>会议</span><select id="trendConference"><option value="">全部四大会</option></select></label>
+        <button id="downloadTrend" type="button" class="ghost small">下载数据 (CSV)</button>
+      </div>
+      <section id="overallTrend" class="trend-panel" aria-label="四大会整体年度发文趋势"></section>
+    </section>
+
+    <section class="trend-compare" aria-label="方向对比">
+      <div class="section-head"><h2>方向对比</h2></div>
+      <div id="compareChips" class="direction-chips" aria-label="选择对比方向"></div>
+      <section id="compareChart" class="trend-panel" aria-label="方向对比图"></section>
+    </section>
+
+    <section class="trend-heatmap" aria-label="方向 × 年份发文表">
+      <div class="section-head"><h2>各方向年度发文分布</h2></div>
+      <div class="heatmap-scroll"><table id="heatmap" class="heatmap"></table></div>
+    </section>
+  </main>
+
+  <script src="preferences.js?v=5"></script>
+  <script src="data-model.js?v=9"></script>
+  <script src="app.js?v=16"></script>
+</body>
+</html>

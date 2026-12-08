@@ -1,0 +1,2639 @@
+{
+  "generated": "2026-12-05",
+  "method": "模型按标题与摘要归类（26 方向，人工抽查；batch_11/22 由主代理直接归类）",
+  "assignments": {
+    "BIG4-2016-1-00022": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2016-1-00034": [
+      "program-analysis"
+    ],
+    "BIG4-2016-1-00041": [
+      "usable-security",
+      "network-defense"
+    ],
+    "BIG4-2016-1-00043": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2016-1-00048": [
+      "secure-computation",
+      "data-privacy"
+    ],
+    "BIG4-2016-1-00053": [
+      "cryptography",
+      "hardware-trust"
+    ],
+    "BIG4-2016-2-00011": [
+      "data-privacy",
+      "secure-computation",
+      "web-mobile"
+    ],
+    "BIG4-2016-2-00025": [
+      "software-testing"
+    ],
+    "BIG4-2016-2-00052": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2016-2-00078": [
+      "cryptography",
+      "system-cloud"
+    ],
+    "BIG4-2016-2-00083": [
+      "blockchain"
+    ],
+    "BIG4-2016-2-00099": [
+      "cryptography"
+    ],
+    "BIG4-2016-3-00005": [
+      "hardware-trust"
+    ],
+    "BIG4-2016-3-00009": [
+      "program-analysis"
+    ],
+    "BIG4-2016-3-00014": [
+      "network-defense",
+      "web-mobile"
+    ],
+    "BIG4-2016-3-00022": [
+      "program-analysis",
+      "software-testing"
+    ],
+    "BIG4-2016-3-00038": [
+      "authentication",
+      "data-privacy"
+    ],
+    "BIG4-2016-3-00039": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2016-3-00043": [
+      "malware"
+    ],
+    "BIG4-2016-3-00059": [
+      "data-privacy",
+      "web-mobile"
+    ],
+    "BIG4-2016-4-00005": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2016-4-00007": [
+      "network-defense"
+    ],
+    "BIG4-2016-4-00012": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2016-4-00015": [
+      "network-defense",
+      "authentication"
+    ],
+    "BIG4-2016-4-00028": [
+      "program-analysis"
+    ],
+    "BIG4-2016-4-00029": [
+      "program-analysis"
+    ],
+    "BIG4-2016-4-00047": [
+      "program-analysis"
+    ],
+    "BIG4-2017-1-00019": [
+      "content-safety"
+    ],
+    "BIG4-2017-1-00045": [
+      "usable-security"
+    ],
+    "BIG4-2017-2-00001": [
+      "machine-learning-security"
+    ],
+    "BIG4-2017-2-00003": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2017-2-00007": [
+      "hardware-trust",
+      "usable-security"
+    ],
+    "BIG4-2017-2-00019": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2017-2-00023": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2017-2-00038": [
+      "machine-learning-security",
+      "data-privacy"
+    ],
+    "BIG4-2017-2-00039": [
+      "machine-learning-security",
+      "secure-computation"
+    ],
+    "BIG4-2017-2-00041": [
+      "program-analysis"
+    ],
+    "BIG4-2017-2-00049": [
+      "cryptography",
+      "program-analysis"
+    ],
+    "BIG4-2017-2-00056": [
+      "cryptography"
+    ],
+    "BIG4-2017-2-00073": [
+      "content-safety",
+      "usable-security"
+    ],
+    "BIG4-2017-2-00084": [
+      "usable-security",
+      "authentication"
+    ],
+    "BIG4-2017-2-00086": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2017-2-00117": [
+      "program-analysis"
+    ],
+    "BIG4-2017-2-00119": [
+      "program-analysis"
+    ],
+    "BIG4-2017-2-00129": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2017-2-00142": [
+      "cryptography"
+    ],
+    "BIG4-2017-2-00147": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2017-2-00159": [
+      "network-defense"
+    ],
+    "BIG4-2017-3-00003": [
+      "program-analysis",
+      "malware"
+    ],
+    "BIG4-2017-3-00004": [
+      "hardware-trust"
+    ],
+    "BIG4-2017-3-00005": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00006": [
+      "hardware-trust",
+      "cryptography"
+    ],
+    "BIG4-2017-3-00009": [
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00017": [
+      "malware"
+    ],
+    "BIG4-2017-3-00021": [
+      "protocol-security",
+      "data-privacy"
+    ],
+    "BIG4-2017-3-00025": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2017-3-00026": [
+      "authentication",
+      "protocol-security"
+    ],
+    "BIG4-2017-3-00027": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2017-3-00028": [
+      "usable-security",
+      "network-defense"
+    ],
+    "BIG4-2017-3-00029": [
+      "forensics"
+    ],
+    "BIG4-2017-3-00035": [
+      "web-mobile",
+      "authentication"
+    ],
+    "BIG4-2017-3-00038": [
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00046": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00047": [
+      "system-cloud"
+    ],
+    "BIG4-2017-3-00048": [
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00049": [
+      "web-mobile",
+      "content-safety"
+    ],
+    "BIG4-2017-3-00057": [
+      "web-mobile"
+    ],
+    "BIG4-2017-3-00058": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00060": [
+      "program-analysis"
+    ],
+    "BIG4-2017-3-00062": [
+      "hardware-trust"
+    ],
+    "BIG4-2017-3-00067": [
+      "hardware-trust",
+      "iot-security"
+    ],
+    "BIG4-2017-3-00069": [
+      "industrial-cps"
+    ],
+    "BIG4-2017-3-00079": [
+      "network-defense"
+    ],
+    "BIG4-2017-3-00082": [
+      "blockchain"
+    ],
+    "BIG4-2017-3-00084": [
+      "authentication",
+      "web-mobile"
+    ],
+    "BIG4-2017-3-00085": [
+      "authentication",
+      "program-analysis"
+    ],
+    "BIG4-2017-4-00002": [
+      "system-cloud",
+      "program-analysis"
+    ],
+    "BIG4-2017-4-00003": [
+      "machine-learning-security"
+    ],
+    "BIG4-2017-4-00005": [
+      "system-cloud"
+    ],
+    "BIG4-2017-4-00018": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2017-4-00026": [
+      "cryptography",
+      "protocol-security"
+    ],
+    "BIG4-2017-4-00028": [
+      "secure-computation",
+      "data-privacy"
+    ],
+    "BIG4-2017-4-00030": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2017-4-00031": [
+      "network-defense"
+    ],
+    "BIG4-2017-4-00042": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2017-4-00043": [
+      "data-privacy",
+      "network-defense"
+    ],
+    "BIG4-2017-4-00047": [
+      "data-privacy"
+    ],
+    "BIG4-2017-4-00050": [
+      "system-cloud",
+      "program-analysis"
+    ],
+    "BIG4-2017-4-00063": [
+      "software-testing",
+      "network-defense"
+    ],
+    "BIG4-2018-1-00027": [
+      "program-analysis"
+    ],
+    "BIG4-2018-1-00050": [
+      "machine-learning-security"
+    ],
+    "BIG4-2018-1-00062": [
+      "cryptography"
+    ],
+    "BIG4-2018-2-00008": [
+      "program-analysis",
+      "forensics"
+    ],
+    "BIG4-2018-2-00021": [
+      "data-privacy",
+      "cryptography"
+    ],
+    "BIG4-2018-2-00038": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2018-2-00103": [
+      "program-analysis"
+    ],
+    "BIG4-2018-2-00125": [
+      "network-defense",
+      "data-privacy"
+    ],
+    "BIG4-2018-2-00140": [
+      "network-defense"
+    ],
+    "BIG4-2018-2-00141": [
+      "usable-security"
+    ],
+    "BIG4-2018-2-00152": [
+      "machine-learning-security"
+    ],
+    "BIG4-2018-2-00162": [
+      "forensics",
+      "content-safety"
+    ],
+    "BIG4-2018-2-00173": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2018-2-00186": [
+      "network-defense"
+    ],
+    "BIG4-2018-3-00003": [
+      "speech-security",
+      "web-mobile"
+    ],
+    "BIG4-2018-3-00010": [
+      "web-mobile",
+      "data-privacy"
+    ],
+    "BIG4-2018-3-00011": [
+      "network-defense"
+    ],
+    "BIG4-2018-3-00012": [
+      "content-safety",
+      "network-defense"
+    ],
+    "BIG4-2018-3-00025": [
+      "usable-security",
+      "data-privacy"
+    ],
+    "BIG4-2018-3-00034": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2018-3-00035": [
+      "hardware-trust",
+      "cryptography"
+    ],
+    "BIG4-2018-3-00037": [
+      "forensics"
+    ],
+    "BIG4-2018-3-00039": [
+      "hardware-trust",
+      "forensics"
+    ],
+    "BIG4-2018-3-00041": [
+      "network-defense"
+    ],
+    "BIG4-2018-3-00042": [
+      "protocol-security"
+    ],
+    "BIG4-2018-3-00060": [
+      "content-safety",
+      "forensics"
+    ],
+    "BIG4-2018-3-00063": [
+      "web-mobile"
+    ],
+    "BIG4-2018-3-00064": [
+      "protocol-security"
+    ],
+    "BIG4-2018-3-00068": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2018-3-00069": [
+      "web-mobile"
+    ],
+    "BIG4-2018-3-00091": [
+      "protocol-security",
+      "authentication"
+    ],
+    "BIG4-2018-3-00100": [
+      "forensics"
+    ],
+    "BIG4-2018-4-00071": [
+      "content-safety",
+      "network-defense"
+    ],
+    "BIG4-2019-1-00010": [
+      "data-privacy",
+      "web-mobile"
+    ],
+    "BIG4-2019-1-00028": [
+      "forensics",
+      "system-cloud"
+    ],
+    "BIG4-2019-2-00014": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2019-2-00049": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2019-2-00092": [
+      "blockchain"
+    ],
+    "BIG4-2019-2-00102": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2019-2-00106": [
+      "secure-computation"
+    ],
+    "BIG4-2019-2-00125": [
+      "cryptography"
+    ],
+    "BIG4-2019-2-00136": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2019-3-00002": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2019-3-00007": [
+      "usable-security",
+      "data-privacy"
+    ],
+    "BIG4-2019-3-00009": [
+      "authentication",
+      "web-mobile"
+    ],
+    "BIG4-2019-3-00012": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2019-3-00014": [
+      "hardware-trust",
+      "iot-security"
+    ],
+    "BIG4-2019-3-00026": [
+      "vision-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2019-3-00032": [
+      "web-mobile",
+      "system-cloud"
+    ],
+    "BIG4-2019-3-00033": [
+      "authentication",
+      "system-cloud"
+    ],
+    "BIG4-2019-3-00039": [
+      "hardware-trust"
+    ],
+    "BIG4-2019-3-00040": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2019-3-00055": [
+      "network-defense",
+      "web-mobile"
+    ],
+    "BIG4-2019-3-00061": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2019-3-00074": [
+      "usable-security",
+      "forensics"
+    ],
+    "BIG4-2019-3-00080": [
+      "supply-chain"
+    ],
+    "BIG4-2019-3-00081": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2019-3-00082": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2019-3-00084": [
+      "program-analysis",
+      "protocol-security"
+    ],
+    "BIG4-2019-3-00085": [
+      "cryptography"
+    ],
+    "BIG4-2019-3-00090": [
+      "cryptography",
+      "data-privacy"
+    ],
+    "BIG4-2019-3-00096": [
+      "web-mobile",
+      "data-privacy"
+    ],
+    "BIG4-2019-3-00098": [
+      "web-mobile",
+      "usable-security"
+    ],
+    "BIG4-2019-3-00099": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2019-3-00100": [
+      "forensics"
+    ],
+    "BIG4-2019-3-00101": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2019-3-00103": [
+      "program-analysis",
+      "software-testing"
+    ],
+    "BIG4-2019-4-00026": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2019-4-00068": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2020-1-00018": [
+      "usable-security"
+    ],
+    "BIG4-2020-1-00019": [
+      "forensics",
+      "network-defense"
+    ],
+    "BIG4-2020-1-00077": [
+      "industrial-cps",
+      "hardware-trust"
+    ],
+    "BIG4-2020-1-00078": [
+      "usable-security",
+      "system-cloud"
+    ],
+    "BIG4-2020-1-00083": [
+      "web-mobile",
+      "forensics"
+    ],
+    "BIG4-2020-1-00097": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2020-2-00007": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2020-2-00008": [
+      "authentication",
+      "protocol-security"
+    ],
+    "BIG4-2020-2-00009": [
+      "cryptography"
+    ],
+    "BIG4-2020-2-00036": [
+      "cryptography"
+    ],
+    "BIG4-2020-2-00055": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2020-2-00057": [
+      "machine-learning-security",
+      "data-privacy"
+    ],
+    "BIG4-2020-2-00079": [
+      "network-defense",
+      "data-privacy"
+    ],
+    "BIG4-2020-2-00083": [
+      "protocol-security",
+      "authentication"
+    ],
+    "BIG4-2020-2-00085": [
+      "web-mobile",
+      "forensics",
+      "malware"
+    ],
+    "BIG4-2020-2-00087": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2020-2-00098": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2020-2-00111": [
+      "web-mobile",
+      "network-defense"
+    ],
+    "BIG4-2020-2-00112": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2020-2-00114": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2020-3-00007": [
+      "usable-security",
+      "software-testing"
+    ],
+    "BIG4-2020-3-00008": [
+      "usable-security",
+      "authentication"
+    ],
+    "BIG4-2020-3-00013": [
+      "program-analysis"
+    ],
+    "BIG4-2020-3-00014": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2020-3-00015": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2020-3-00017": [
+      "usable-security",
+      "web-mobile"
+    ],
+    "BIG4-2020-3-00029": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2020-3-00031": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2020-3-00040": [
+      "web-mobile",
+      "system-cloud"
+    ],
+    "BIG4-2020-3-00042": [
+      "hardware-trust",
+      "protocol-security"
+    ],
+    "BIG4-2020-3-00043": [
+      "hardware-trust",
+      "network-defense"
+    ],
+    "BIG4-2020-3-00044": [
+      "protocol-security",
+      "hardware-trust"
+    ],
+    "BIG4-2020-3-00046": [
+      "hardware-trust"
+    ],
+    "BIG4-2020-3-00057": [
+      "data-privacy",
+      "protocol-security"
+    ],
+    "BIG4-2020-3-00064": [
+      "software-testing",
+      "usable-security"
+    ],
+    "BIG4-2020-3-00065": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2020-3-00071": [
+      "hardware-trust"
+    ],
+    "BIG4-2020-3-00072": [
+      "industrial-cps"
+    ],
+    "BIG4-2020-3-00077": [
+      "vision-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2020-3-00078": [
+      "machine-learning-security"
+    ],
+    "BIG4-2020-3-00079": [
+      "forensics",
+      "hardware-trust"
+    ],
+    "BIG4-2020-3-00085": [
+      "web-mobile",
+      "authentication"
+    ],
+    "BIG4-2020-3-00093": [
+      "machine-learning-security",
+      "secure-computation"
+    ],
+    "BIG4-2020-3-00095": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2020-3-00100": [
+      "cryptography",
+      "program-analysis"
+    ],
+    "BIG4-2020-3-00101": [
+      "authentication",
+      "cryptography"
+    ],
+    "BIG4-2020-3-00103": [
+      "cryptography"
+    ],
+    "BIG4-2020-3-00104": [
+      "cryptography",
+      "authentication"
+    ],
+    "BIG4-2020-3-00105": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2020-3-00115": [
+      "network-defense"
+    ],
+    "BIG4-2020-3-00117": [
+      "cryptography"
+    ],
+    "BIG4-2020-3-00118": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2020-3-00126": [
+      "authentication",
+      "usable-security"
+    ],
+    "BIG4-2020-3-00138": [
+      "data-privacy",
+      "cryptography"
+    ],
+    "BIG4-2020-3-00140": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2020-3-00149": [
+      "iot-security",
+      "speech-security"
+    ],
+    "BIG4-2020-3-00151": [
+      "speech-security",
+      "biometric-media"
+    ],
+    "BIG4-2020-4-00008": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2020-4-00013": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2020-4-00016": [
+      "usable-security"
+    ],
+    "BIG4-2020-4-00027": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2020-4-00049": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2020-4-00076": [
+      "protocol-security",
+      "system-cloud"
+    ],
+    "BIG4-2020-4-00089": [
+      "industrial-cps",
+      "iot-security"
+    ],
+    "BIG4-2021-1-00007": [
+      "llm-security",
+      "cryptography"
+    ],
+    "BIG4-2021-1-00022": [
+      "program-analysis"
+    ],
+    "BIG4-2021-1-00024": [
+      "program-analysis"
+    ],
+    "BIG4-2021-1-00097": [
+      "usable-security"
+    ],
+    "BIG4-2021-1-00109": [
+      "program-analysis"
+    ],
+    "BIG4-2021-2-00116": [
+      "cryptography",
+      "protocol-security"
+    ],
+    "BIG4-2021-2-00213": [
+      "protocol-security"
+    ],
+    "BIG4-2021-2-00233": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2021-2-00246": [
+      "web-mobile"
+    ],
+    "BIG4-2021-2-00275": [
+      "program-analysis"
+    ],
+    "BIG4-2021-2-00300": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2021-2-00325": [
+      "data-privacy",
+      "iot-security"
+    ],
+    "BIG4-2021-2-00327": [
+      "industrial-cps"
+    ],
+    "BIG4-2021-3-00332": [
+      "usable-security"
+    ],
+    "BIG4-2021-3-00334": [
+      "hardware-trust",
+      "cryptography",
+      "authentication"
+    ],
+    "BIG4-2021-3-00377": [
+      "usable-security"
+    ],
+    "BIG4-2021-3-00379": [
+      "forensics",
+      "network-defense"
+    ],
+    "BIG4-2021-3-00401": [
+      "machine-learning-security"
+    ],
+    "BIG4-2021-3-00407": [
+      "forensics"
+    ],
+    "BIG4-2021-3-00413": [
+      "network-defense",
+      "usable-security"
+    ],
+    "BIG4-2021-3-00439": [
+      "forensics",
+      "network-defense"
+    ],
+    "BIG4-2021-3-00450": [
+      "usable-security"
+    ],
+    "BIG4-2021-3-00468": [
+      "cryptography"
+    ],
+    "BIG4-2021-3-00473": [
+      "usable-security",
+      "data-privacy"
+    ],
+    "BIG4-2021-3-00479": [
+      "usable-security",
+      "authentication"
+    ],
+    "BIG4-2021-3-00513": [
+      "network-defense"
+    ],
+    "BIG4-2021-3-00515": [
+      "data-privacy"
+    ],
+    "BIG4-2021-3-00523": [
+      "usable-security"
+    ],
+    "BIG4-2021-3-00536": [
+      "authentication",
+      "content-safety"
+    ],
+    "BIG4-2021-3-00551": [
+      "usable-security"
+    ],
+    "BIG4-2021-3-00568": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2021-4-00578": [
+      "protocol-security"
+    ],
+    "BIG4-2021-4-00589": [
+      "web-mobile"
+    ],
+    "BIG4-2021-4-00618": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2021-4-00654": [
+      "content-safety"
+    ],
+    "BIG4-2022-1-00691": [
+      "forensics"
+    ],
+    "BIG4-2022-1-00708": [
+      "usable-security"
+    ],
+    "BIG4-2022-1-00759": [
+      "protocol-security"
+    ],
+    "BIG4-2022-1-00777": [
+      "usable-security"
+    ],
+    "BIG4-2022-1-00783": [
+      "usable-security",
+      "content-safety"
+    ],
+    "BIG4-2022-1-00794": [
+      "network-defense",
+      "usable-security"
+    ],
+    "BIG4-2022-1-00802": [
+      "content-safety"
+    ],
+    "BIG4-2022-2-00819": [
+      "network-defense",
+      "machine-learning-security"
+    ],
+    "BIG4-2022-2-00829": [
+      "protocol-security"
+    ],
+    "BIG4-2022-2-00933": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2022-2-00971": [
+      "hardware-trust",
+      "cryptography"
+    ],
+    "BIG4-2022-2-00972": [
+      "secure-computation"
+    ],
+    "BIG4-2022-2-00975": [
+      "hardware-trust"
+    ],
+    "BIG4-2022-2-00979": [
+      "cryptography"
+    ],
+    "BIG4-2022-2-00981": [
+      "cryptography"
+    ],
+    "BIG4-2022-2-01027": [
+      "speech-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2022-3-01045": [
+      "content-safety",
+      "web-mobile"
+    ],
+    "BIG4-2022-3-01053": [
+      "network-defense"
+    ],
+    "BIG4-2022-3-01088": [
+      "machine-learning-security",
+      "malware"
+    ],
+    "BIG4-2022-3-01089": [
+      "hardware-trust"
+    ],
+    "BIG4-2022-3-01150": [
+      "usable-security"
+    ],
+    "BIG4-2022-3-01159": [
+      "program-analysis"
+    ],
+    "BIG4-2022-3-01189": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2022-3-01246": [
+      "network-defense"
+    ],
+    "BIG4-2022-3-01250": [
+      "usable-security"
+    ],
+    "BIG4-2022-3-01279": [
+      "protocol-security",
+      "blockchain"
+    ],
+    "BIG4-2022-4-01326": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2022-4-01367": [
+      "cryptography",
+      "data-privacy"
+    ],
+    "BIG4-2023-1-01378": [
+      "cryptography"
+    ],
+    "BIG4-2023-1-01398": [
+      "data-privacy",
+      "web-mobile"
+    ],
+    "BIG4-2023-1-01438": [
+      "usable-security"
+    ],
+    "BIG4-2023-1-01452": [
+      "content-safety"
+    ],
+    "BIG4-2023-1-01453": [
+      "data-privacy",
+      "iot-security"
+    ],
+    "BIG4-2023-1-01473": [
+      "content-safety"
+    ],
+    "BIG4-2023-1-01481": [
+      "blockchain",
+      "usable-security"
+    ],
+    "BIG4-2023-1-01491": [
+      "data-privacy"
+    ],
+    "BIG4-2023-1-01494": [
+      "machine-learning-security",
+      "cryptography"
+    ],
+    "BIG4-2023-1-01529": [
+      "protocol-security",
+      "program-analysis"
+    ],
+    "BIG4-2023-1-01563": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2023-1-01566": [
+      "usable-security",
+      "data-privacy"
+    ],
+    "BIG4-2023-2-01589": [
+      "program-analysis"
+    ],
+    "BIG4-2023-2-01616": [
+      "biometric-media",
+      "llm-security"
+    ],
+    "BIG4-2023-2-01640": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2023-2-01642": [
+      "cryptography",
+      "program-analysis"
+    ],
+    "BIG4-2023-2-01651": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2023-2-01658": [
+      "machine-learning-security"
+    ],
+    "BIG4-2023-2-01675": [
+      "machine-learning-security",
+      "network-defense"
+    ],
+    "BIG4-2023-2-01712": [
+      "cryptography",
+      "protocol-security"
+    ],
+    "BIG4-2023-2-01727": [
+      "forensics"
+    ],
+    "BIG4-2023-2-01730": [
+      "secure-computation"
+    ],
+    "BIG4-2023-2-01741": [
+      "secure-computation",
+      "data-privacy"
+    ],
+    "BIG4-2023-2-01743": [
+      "hardware-trust"
+    ],
+    "BIG4-2023-2-01745": [
+      "forensics",
+      "usable-security"
+    ],
+    "BIG4-2023-2-01755": [
+      "data-privacy",
+      "program-analysis"
+    ],
+    "BIG4-2023-2-01757": [
+      "llm-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2023-2-01764": [
+      "program-analysis",
+      "web-mobile"
+    ],
+    "BIG4-2023-2-01768": [
+      "supply-chain",
+      "usable-security"
+    ],
+    "BIG4-2023-2-01789": [
+      "machine-learning-security"
+    ],
+    "BIG4-2023-2-01790": [
+      "usable-security",
+      "software-testing"
+    ],
+    "BIG4-2023-2-01802": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2023-3-01821": [
+      "usable-security",
+      "authentication"
+    ],
+    "BIG4-2023-3-01857": [
+      "web-mobile"
+    ],
+    "BIG4-2023-3-01865": [
+      "protocol-security",
+      "software-testing"
+    ],
+    "BIG4-2023-3-01866": [
+      "cryptography"
+    ],
+    "BIG4-2023-3-01874": [
+      "network-defense"
+    ],
+    "BIG4-2023-3-01875": [
+      "usable-security",
+      "software-testing"
+    ],
+    "BIG4-2023-3-01909": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2023-3-01926": [
+      "network-defense"
+    ],
+    "BIG4-2023-3-01940": [
+      "usable-security"
+    ],
+    "BIG4-2023-3-01950": [
+      "usable-security",
+      "vision-security"
+    ],
+    "BIG4-2023-3-01964": [
+      "software-testing"
+    ],
+    "BIG4-2023-3-01967": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2023-3-01991": [
+      "vision-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02493": [
+      "network-defense",
+      "software-testing"
+    ],
+    "BIG4-2024-1-02509": [
+      "protocol-security",
+      "iot-security"
+    ],
+    "BIG4-2024-1-02511": [
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02524": [
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02529": [
+      "hardware-trust"
+    ],
+    "BIG4-2024-1-02546": [
+      "web-mobile",
+      "data-privacy"
+    ],
+    "BIG4-2024-1-02547": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2024-1-02553": [
+      "usable-security"
+    ],
+    "BIG4-2024-1-02554": [
+      "content-safety",
+      "web-mobile"
+    ],
+    "BIG4-2024-1-02555": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2024-1-02556": [
+      "cryptography"
+    ],
+    "BIG4-2024-2-02587": [
+      "data-privacy",
+      "usable-security"
+    ],
+    "BIG4-2024-2-02710": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2024-2-02763": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2024-2-02854": [
+      "protocol-security",
+      "program-analysis"
+    ],
+    "BIG4-2024-2-02913": [
+      "program-analysis"
+    ],
+    "BIG4-2024-3-02956": [
+      "forensics",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-3-02962": [
+      "usable-security"
+    ],
+    "BIG4-2024-3-02976": [
+      "protocol-security",
+      "usable-security"
+    ],
+    "BIG4-2024-3-03021": [
+      "protocol-security",
+      "web-mobile"
+    ],
+    "BIG4-2024-3-03041": [
+      "content-safety"
+    ],
+    "BIG4-2024-3-03097": [
+      "usable-security",
+      "content-safety"
+    ],
+    "BIG4-2024-3-03100": [
+      "usable-security",
+      "content-safety"
+    ],
+    "BIG4-2024-3-03104": [
+      "usable-security",
+      "content-safety"
+    ],
+    "BIG4-2024-3-03121": [
+      "vision-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-3-03135": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2024-3-03147": [
+      "forensics",
+      "network-defense"
+    ],
+    "BIG4-2024-3-03159": [
+      "content-safety",
+      "llm-security"
+    ],
+    "BIG4-2024-3-03206": [
+      "llm-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-3-03266": [
+      "protocol-security",
+      "system-cloud"
+    ],
+    "BIG4-2024-3-03293": [
+      "machine-learning-security",
+      "usable-security"
+    ],
+    "BIG4-2024-3-03306": [
+      "content-safety",
+      "usable-security"
+    ],
+    "BIG4-2024-3-03328": [
+      "usable-security"
+    ],
+    "BIG4-2024-3-03340": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2024-4-03359": [
+      "iot-security",
+      "web-mobile"
+    ],
+    "BIG4-2024-4-03400": [
+      "network-defense"
+    ],
+    "BIG4-2024-4-03438": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2025-1-03491": [
+      "supply-chain",
+      "usable-security"
+    ],
+    "BIG4-2025-1-03493": [
+      "network-defense",
+      "content-safety"
+    ],
+    "BIG4-2025-1-03519": [
+      "network-defense",
+      "usable-security"
+    ],
+    "BIG4-2025-1-03536": [
+      "usable-security"
+    ],
+    "BIG4-2025-1-03547": [
+      "system-cloud",
+      "cryptography"
+    ],
+    "BIG4-2025-1-03557": [
+      "hardware-trust",
+      "data-privacy"
+    ],
+    "BIG4-2025-1-03584": [
+      "cryptography"
+    ],
+    "BIG4-2025-1-03596": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2025-1-03602": [
+      "network-defense",
+      "content-safety"
+    ],
+    "BIG4-2025-1-03606": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2025-1-03612": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2025-1-03628": [
+      "data-privacy",
+      "usable-security"
+    ],
+    "BIG4-2025-1-03660": [
+      "cryptography",
+      "authentication",
+      "blockchain"
+    ],
+    "BIG4-2025-1-03671": [
+      "hardware-trust",
+      "cryptography"
+    ],
+    "BIG4-2025-1-03676": [
+      "hardware-trust"
+    ],
+    "BIG4-2025-1-03684": [
+      "content-safety",
+      "forensics"
+    ],
+    "BIG4-2025-1-03686": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2025-1-03697": [
+      "usable-security",
+      "software-testing"
+    ],
+    "BIG4-2025-1-03702": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2025-1-03705": [
+      "system-cloud",
+      "supply-chain"
+    ],
+    "BIG4-2025-1-03731": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2025-1-03735": [
+      "forensics"
+    ],
+    "BIG4-2025-2-03764": [
+      "machine-learning-security",
+      "data-privacy"
+    ],
+    "BIG4-2025-2-03778": [
+      "blockchain"
+    ],
+    "BIG4-2025-2-03834": [
+      "data-privacy",
+      "system-cloud"
+    ],
+    "BIG4-2025-2-03852": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2025-2-03882": [
+      "llm-security",
+      "malware"
+    ],
+    "BIG4-2025-2-03889": [
+      "hardware-trust",
+      "data-privacy"
+    ],
+    "BIG4-2025-2-03891": [
+      "llm-security",
+      "supply-chain"
+    ],
+    "BIG4-2025-2-03910": [
+      "protocol-security",
+      "program-analysis"
+    ],
+    "BIG4-2025-2-03932": [
+      "usable-security",
+      "industrial-cps"
+    ],
+    "BIG4-2025-2-03954": [
+      "web-mobile",
+      "data-privacy"
+    ],
+    "BIG4-2025-2-04000": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2025-2-04010": [
+      "industrial-cps",
+      "automotive"
+    ],
+    "BIG4-2025-2-04032": [
+      "usable-security",
+      "industrial-cps"
+    ],
+    "BIG4-2025-2-04054": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2025-2-04069": [
+      "machine-learning-security"
+    ],
+    "BIG4-2025-2-04072": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2025-3-04081": [
+      "usable-security"
+    ],
+    "BIG4-2025-3-04085": [
+      "usable-security"
+    ],
+    "BIG4-2025-3-04088": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2025-3-04141": [
+      "llm-security",
+      "vision-security"
+    ],
+    "BIG4-2025-3-04147": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2025-3-04159": [
+      "software-testing",
+      "forensics"
+    ],
+    "BIG4-2025-3-04186": [
+      "biometric-media",
+      "vision-security"
+    ],
+    "BIG4-2025-3-04215": [
+      "forensics",
+      "usable-security"
+    ],
+    "BIG4-2025-3-04263": [
+      "content-safety",
+      "usable-security"
+    ],
+    "BIG4-2025-3-04287": [
+      "usable-security"
+    ],
+    "BIG4-2025-3-04331": [
+      "secure-computation",
+      "hardware-trust"
+    ],
+    "BIG4-2025-3-04332": [
+      "cryptography",
+      "authentication"
+    ],
+    "BIG4-2025-3-04335": [
+      "usable-security"
+    ],
+    "BIG4-2025-3-04416": [
+      "hardware-trust"
+    ],
+    "BIG4-2025-3-04421": [
+      "usable-security",
+      "iot-security"
+    ],
+    "BIG4-2025-3-04429": [
+      "software-testing"
+    ],
+    "BIG4-2025-3-04437": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2025-3-04455": [
+      "content-safety"
+    ],
+    "BIG4-2025-3-04482": [
+      "cryptography",
+      "data-privacy"
+    ],
+    "BIG4-2025-4-04700": [
+      "llm-security",
+      "content-safety"
+    ],
+    "BIG4-2025-4-04721": [
+      "usable-security",
+      "authentication"
+    ],
+    "BIG4-2025-4-04725": [
+      "usable-security"
+    ],
+    "BIG4-2026-1-04730": [
+      "network-defense",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-1-04739": [
+      "llm-security"
+    ],
+    "BIG4-2026-1-04742": [
+      "forensics"
+    ],
+    "BIG4-2026-1-04754": [
+      "program-analysis",
+      "software-testing"
+    ],
+    "BIG4-2026-1-04757": [
+      "system-cloud",
+      "authentication",
+      "program-analysis"
+    ],
+    "BIG4-2026-1-04759": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-1-04760": [
+      "forensics",
+      "content-safety"
+    ],
+    "BIG4-2026-1-04761": [
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04762": [
+      "data-privacy",
+      "program-analysis"
+    ],
+    "BIG4-2026-1-04767": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2026-1-04768": [
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04770": [
+      "content-safety",
+      "usable-security"
+    ],
+    "BIG4-2026-1-04771": [
+      "content-safety",
+      "network-defense"
+    ],
+    "BIG4-2026-1-04772": [
+      "cryptography",
+      "authentication"
+    ],
+    "BIG4-2026-1-04780": [
+      "web-mobile",
+      "supply-chain"
+    ],
+    "BIG4-2026-1-04789": [
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04791": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2026-1-04793": [
+      "authentication",
+      "web-mobile"
+    ],
+    "BIG4-2026-1-04797": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04805": [
+      "secure-computation",
+      "llm-security"
+    ],
+    "BIG4-2026-1-04806": [
+      "llm-security",
+      "content-safety"
+    ],
+    "BIG4-2026-1-04809": [
+      "blockchain"
+    ],
+    "BIG4-2026-1-04813": [
+      "cryptography"
+    ],
+    "BIG4-2026-1-04818": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2026-1-04819": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2026-1-04824": [
+      "data-privacy",
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04827": [
+      "data-privacy"
+    ],
+    "BIG4-2026-1-04830": [
+      "usable-security"
+    ],
+    "BIG4-2026-1-04833": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2026-1-04834": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-1-04845": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04849": [
+      "usable-security"
+    ],
+    "BIG4-2026-1-04853": [
+      "protocol-security",
+      "usable-security"
+    ],
+    "BIG4-2026-1-04862": [
+      "program-analysis",
+      "system-cloud"
+    ],
+    "BIG4-2026-1-04864": [
+      "cryptography"
+    ],
+    "BIG4-2026-1-04865": [
+      "system-cloud",
+      "network-defense"
+    ],
+    "BIG4-2026-1-04866": [
+      "cryptography"
+    ],
+    "BIG4-2026-1-04869": [
+      "protocol-security"
+    ],
+    "BIG4-2026-1-04904": [
+      "biometric-media",
+      "vision-security"
+    ],
+    "BIG4-2026-1-04905": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2026-1-04913": [
+      "forensics"
+    ],
+    "BIG4-2026-1-04915": [
+      "protocol-security",
+      "web-mobile"
+    ],
+    "BIG4-2026-1-04916": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-1-04918": [
+      "data-privacy",
+      "usable-security"
+    ],
+    "BIG4-2026-1-04919": [
+      "program-analysis",
+      "software-testing"
+    ],
+    "BIG4-2026-1-04922": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-1-04925": [
+      "web-mobile",
+      "data-privacy"
+    ],
+    "BIG4-2026-1-04926": [
+      "system-cloud",
+      "hardware-trust"
+    ],
+    "BIG4-2026-1-04935": [
+      "cryptography"
+    ],
+    "BIG4-2026-1-04940": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-1-04948": [
+      "program-analysis",
+      "protocol-security"
+    ],
+    "BIG4-2026-1-04949": [
+      "protocol-security"
+    ],
+    "BIG4-2026-1-04954": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-1-04955": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-1-04958": [
+      "cryptography"
+    ],
+    "BIG4-2026-1-04964": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-1-04965": [
+      "cryptography",
+      "data-privacy"
+    ],
+    "BIG4-2026-2-04989": [
+      "supply-chain",
+      "authentication"
+    ],
+    "BIG4-2026-2-04996": [
+      "secure-computation",
+      "data-privacy"
+    ],
+    "BIG4-2026-2-04998": [
+      "protocol-security",
+      "forensics"
+    ],
+    "BIG4-2026-2-05001": [
+      "web-mobile",
+      "usable-security"
+    ],
+    "BIG4-2026-2-05008": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05021": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05022": [
+      "cryptography",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05029": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05038": [
+      "usable-security"
+    ],
+    "BIG4-2026-2-05040": [
+      "blockchain",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05049": [
+      "network-defense",
+      "data-privacy"
+    ],
+    "BIG4-2026-2-05058": [
+      "software-testing",
+      "system-cloud"
+    ],
+    "BIG4-2026-2-05064": [
+      "supply-chain",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05065": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05066": [
+      "llm-security",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05073": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05075": [
+      "cryptography",
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05076": [
+      "cryptography",
+      "web-mobile"
+    ],
+    "BIG4-2026-2-05078": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05079": [
+      "secure-computation",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05085": [
+      "content-safety"
+    ],
+    "BIG4-2026-2-05090": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2026-2-05093": [
+      "system-cloud",
+      "web-mobile"
+    ],
+    "BIG4-2026-2-05097": [
+      "content-safety",
+      "llm-security"
+    ],
+    "BIG4-2026-2-05099": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05104": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05113": [
+      "program-analysis",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05119": [
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05120": [
+      "web-mobile",
+      "authentication"
+    ],
+    "BIG4-2026-2-05121": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05125": [
+      "authentication",
+      "usable-security"
+    ],
+    "BIG4-2026-2-05126": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05130": [
+      "software-testing"
+    ],
+    "BIG4-2026-2-05150": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05154": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05155": [
+      "data-privacy",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05160": [
+      "software-testing"
+    ],
+    "BIG4-2026-2-05161": [
+      "llm-security",
+      "authentication"
+    ],
+    "BIG4-2026-2-05165": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05169": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05173": [
+      "usable-security"
+    ],
+    "BIG4-2026-2-05175": [
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05179": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05182": [
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05192": [
+      "content-safety"
+    ],
+    "BIG4-2026-2-05193": [
+      "llm-security"
+    ],
+    "BIG4-2026-2-05195": [
+      "cryptography",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05199": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05208": [
+      "data-privacy",
+      "authentication"
+    ],
+    "BIG4-2026-2-05224": [
+      "industrial-cps"
+    ],
+    "BIG4-2026-2-05225": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05227": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05230": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05235": [
+      "program-analysis",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05238": [
+      "llm-security"
+    ],
+    "BIG4-2026-2-05240": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2026-2-05246": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05249": [
+      "forensics",
+      "system-cloud"
+    ],
+    "BIG4-2026-2-05251": [
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05253": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05255": [
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05256": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05257": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05261": [
+      "llm-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-2-05262": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05264": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05267": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05268": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05269": [
+      "program-analysis",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05278": [
+      "malware",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05281": [
+      "system-cloud",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05287": [
+      "llm-security",
+      "content-safety"
+    ],
+    "BIG4-2026-2-05289": [
+      "usable-security"
+    ],
+    "BIG4-2026-2-05291": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2026-2-05293": [
+      "robot-drone",
+      "industrial-cps"
+    ],
+    "BIG4-2026-2-05315": [
+      "hardware-trust",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05317": [
+      "program-analysis",
+      "malware"
+    ],
+    "BIG4-2026-2-05318": [
+      "llm-security"
+    ],
+    "BIG4-2026-2-05334": [
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05338": [
+      "blockchain",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05342": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05346": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2026-2-05353": [
+      "vision-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-2-05354": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05356": [
+      "cryptography",
+      "data-privacy"
+    ],
+    "BIG4-2026-2-05366": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05368": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05370": [
+      "speech-security"
+    ],
+    "BIG4-2026-2-05371": [
+      "cryptography",
+      "data-privacy"
+    ],
+    "BIG4-2026-2-05372": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05375": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05377": [
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05380": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05389": [
+      "usable-security",
+      "content-safety"
+    ],
+    "BIG4-2026-2-05390": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05393": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05401": [
+      "llm-security"
+    ],
+    "BIG4-2026-2-05402": [
+      "software-testing",
+      "llm-security",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05403": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05404": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05407": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05408": [
+      "cryptography"
+    ],
+    "BIG4-2026-2-05413": [
+      "system-cloud",
+      "hardware-trust"
+    ],
+    "BIG4-2026-2-05418": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05419": [
+      "speech-security",
+      "biometric-media"
+    ],
+    "BIG4-2026-2-05430": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05431": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2026-2-05435": [
+      "hardware-trust",
+      "program-analysis"
+    ],
+    "BIG4-2026-2-05438": [
+      "blockchain"
+    ],
+    "BIG4-2026-2-05453": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2026-2-05458": [
+      "llm-security",
+      "supply-chain",
+      "program-analysis"
+    ],
+    "BIG4-2026-3-05465": [
+      "protocol-security",
+      "industrial-cps"
+    ],
+    "BIG4-2026-3-05467": [
+      "automotive",
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05473": [
+      "web-mobile",
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05474": [
+      "cryptography",
+      "hardware-trust"
+    ],
+    "BIG4-2026-3-05478": [
+      "cryptography",
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05484": [
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05494": [
+      "llm-security"
+    ],
+    "BIG4-2026-3-05500": [
+      "network-defense"
+    ],
+    "BIG4-2026-3-05529": [
+      "llm-security"
+    ],
+    "BIG4-2026-3-05534": [
+      "forensics"
+    ],
+    "BIG4-2026-3-05535": [
+      "content-safety"
+    ],
+    "BIG4-2026-3-05537": [
+      "cryptography",
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05546": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2026-3-05548": [
+      "hardware-trust",
+      "industrial-cps"
+    ],
+    "BIG4-2026-3-05555": [
+      "cryptography"
+    ],
+    "BIG4-2026-3-05565": [
+      "secure-computation"
+    ],
+    "BIG4-2026-3-05570": [
+      "cryptography"
+    ],
+    "BIG4-2026-3-05579": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-3-05588": [
+      "secure-computation"
+    ],
+    "BIG4-2026-3-05592": [
+      "llm-security",
+      "software-testing"
+    ],
+    "BIG4-2026-3-05598": [
+      "machine-learning-security",
+      "vision-security"
+    ],
+    "BIG4-2026-3-05607": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-3-05617": [
+      "llm-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-3-05621": [
+      "authentication",
+      "usable-security"
+    ],
+    "BIG4-2026-3-05623": [
+      "usable-security"
+    ],
+    "BIG4-2026-3-05631": [
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05632": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-3-05635": [
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2026-3-05645": [
+      "blockchain"
+    ],
+    "BIG4-2026-3-05647": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-3-05654": [
+      "llm-security",
+      "biometric-media"
+    ],
+    "BIG4-2026-3-05660": [
+      "software-testing",
+      "program-analysis"
+    ],
+    "BIG4-2026-3-05664": [
+      "protocol-security",
+      "web-mobile"
+    ],
+    "BIG4-2026-3-05669": [
+      "network-defense",
+      "data-privacy"
+    ],
+    "BIG4-2026-3-05675": [
+      "forensics"
+    ],
+    "BIG4-2026-4-05891": [
+      "authentication",
+      "network-defense"
+    ],
+    "BIG4-2026-4-05915": [
+      "secure-computation",
+      "cryptography",
+      "blockchain"
+    ],
+    "BIG4-2026-4-05917": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2026-4-05933": [
+      "program-analysis",
+      "software-testing"
+    ],
+    "BIG4-2026-4-05936": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2026-4-05946": [
+      "vision-security",
+      "robot-drone",
+      "industrial-cps"
+    ],
+    "BIG4-2026-4-05947": [
+      "protocol-security"
+    ],
+    "BIG4-2026-4-05955": [
+      "network-defense",
+      "industrial-cps"
+    ],
+    "BIG4-2026-4-05964": [
+      "network-defense",
+      "forensics"
+    ],
+    "BIG4-2026-4-05969": [
+      "system-cloud",
+      "authentication"
+    ],
+    "BIG4-2026-4-05974": [
+      "data-privacy",
+      "cryptography"
+    ],
+    "BIG4-2026-4-05979": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2026-4-05982": [
+      "llm-security",
+      "software-testing"
+    ],
+    "BIG4-2026-4-06005": [
+      "network-defense",
+      "system-cloud"
+    ],
+    "BIG4-2026-4-06006": [
+      "authentication",
+      "usable-security"
+    ],
+    "BIG4-2026-4-06023": [
+      "system-cloud",
+      "hardware-trust"
+    ],
+    "BIG4-2026-4-06033": [
+      "protocol-security",
+      "cryptography"
+    ],
+    "BIG4-2026-4-06046": [
+      "system-cloud",
+      "forensics"
+    ],
+    "BIG4-2026-4-06058": [
+      "hardware-trust",
+      "system-cloud"
+    ],
+    "BIG4-2026-4-06068": [
+      "vision-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-4-06069": [
+      "content-safety",
+      "network-defense"
+    ],
+    "BIG4-2026-4-06076": [
+      "content-safety",
+      "forensics"
+    ],
+    "BIG4-2026-4-06080": [
+      "data-privacy",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-4-06088": [
+      "industrial-cps",
+      "protocol-security"
+    ],
+    "BIG4-2026-4-06094": [
+      "cryptography",
+      "secure-computation"
+    ],
+    "BIG4-2026-4-06105": [
+      "data-privacy",
+      "secure-computation"
+    ],
+    "BIG4-2023-3-01993": [
+      "hardware-trust"
+    ],
+    "BIG4-2023-3-02007": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2023-3-02074": [
+      "machine-learning-security"
+    ],
+    "BIG4-2023-3-02086": [
+      "usable-security"
+    ],
+    "BIG4-2023-3-02094": [
+      "industrial-cps",
+      "data-privacy"
+    ],
+    "BIG4-2023-3-02115": [
+      "forensics"
+    ],
+    "BIG4-2023-3-02123": [
+      "program-analysis"
+    ],
+    "BIG4-2023-3-02126": [
+      "system-cloud",
+      "hardware-trust"
+    ],
+    "BIG4-2023-3-02169": [
+      "system-cloud",
+      "hardware-trust"
+    ],
+    "BIG4-2023-3-02180": [
+      "usable-security",
+      "system-cloud"
+    ],
+    "BIG4-2023-3-02190": [
+      "system-cloud",
+      "program-analysis"
+    ],
+    "BIG4-2024-1-02322": [
+      "biometric-media",
+      "usable-security"
+    ],
+    "BIG4-2024-1-02333": [
+      "program-analysis",
+      "protocol-security"
+    ],
+    "BIG4-2024-1-02354": [
+      "cryptography",
+      "usable-security"
+    ],
+    "BIG4-2024-1-02356": [
+      "network-defense"
+    ],
+    "BIG4-2024-1-02365": [
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02371": [
+      "usable-security"
+    ],
+    "BIG4-2024-1-02377": [
+      "protocol-security",
+      "data-privacy"
+    ],
+    "BIG4-2024-1-02383": [
+      "usable-security",
+      "cryptography"
+    ],
+    "BIG4-2024-1-02384": [
+      "forensics"
+    ],
+    "BIG4-2024-1-02397": [
+      "data-privacy",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02401": [
+      "protocol-security",
+      "program-analysis"
+    ],
+    "BIG4-2024-1-02404": [
+      "data-privacy",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02412": [
+      "system-cloud"
+    ],
+    "BIG4-2024-1-02415": [
+      "protocol-security",
+      "web-mobile"
+    ],
+    "BIG4-2024-1-02416": [
+      "usable-security"
+    ],
+    "BIG4-2024-1-02421": [
+      "forensics",
+      "machine-learning-security"
+    ],
+    "BIG4-2024-1-02456": [
+      "content-safety"
+    ],
+    "BIG4-2024-1-02470": [
+      "network-defense"
+    ],
+    "BIG4-2024-1-02489": [
+      "cryptography",
+      "content-safety"
+    ],
+    "BIG4-2026-3-05677": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-3-05683": [
+      "secure-computation"
+    ],
+    "BIG4-2026-3-05684": [
+      "speech-security"
+    ],
+    "BIG4-2026-3-05698": [
+      "program-analysis",
+      "hardware-trust"
+    ],
+    "BIG4-2026-3-05705": [
+      "web-mobile",
+      "program-analysis"
+    ],
+    "BIG4-2026-3-05706": [
+      "cryptography"
+    ],
+    "BIG4-2026-3-05717": [
+      "protocol-security",
+      "network-defense"
+    ],
+    "BIG4-2026-3-05730": [
+      "usable-security",
+      "content-safety"
+    ],
+    "BIG4-2026-3-05735": [
+      "web-mobile",
+      "content-safety"
+    ],
+    "BIG4-2026-3-05740": [
+      "secure-computation",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-3-05745": [
+      "web-mobile"
+    ],
+    "BIG4-2026-3-05747": [
+      "usable-security"
+    ],
+    "BIG4-2026-3-05761": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-3-05763": [
+      "hardware-trust"
+    ],
+    "BIG4-2026-3-05772": [
+      "industrial-cps",
+      "robot-drone"
+    ],
+    "BIG4-2026-3-05773": [
+      "network-defense"
+    ],
+    "BIG4-2026-3-05775": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05789": [
+      "supply-chain",
+      "program-analysis"
+    ],
+    "BIG4-2026-3-05815": [
+      "forensics"
+    ],
+    "BIG4-2026-3-05821": [
+      "web-mobile"
+    ],
+    "BIG4-2026-3-05822": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2026-3-05835": [
+      "system-cloud"
+    ],
+    "BIG4-2026-3-05838": [
+      "web-mobile",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-3-05839": [
+      "usable-security",
+      "machine-learning-security"
+    ],
+    "BIG4-2026-3-05840": [
+      "usable-security",
+      "iot-security"
+    ],
+    "BIG4-2026-3-05841": [
+      "data-privacy",
+      "cryptography"
+    ],
+    "BIG4-2026-4-05860": [
+      "network-defense",
+      "protocol-security"
+    ],
+    "BIG4-2026-4-05862": [
+      "protocol-security"
+    ],
+    "BIG4-2026-4-05872": [
+      "llm-security",
+      "content-safety"
+    ],
+    "BIG4-2026-4-05880": [
+      "secure-computation",
+      "cryptography"
+    ],
+    "BIG4-2026-2-05205": [
+      "protocol-security"
+    ],
+    "BIG4-2026-2-05275": [
+      "secure-computation"
+    ],
+    "BIG4-2026-2-05348": [
+      "cryptography"
+    ],
+    "BIG4-2026-3-05755": [
+      "secure-computation"
+    ],
+    "BIG4-2026-3-05757": [
+      "machine-learning-security"
+    ]
+  },
+  "manual_note": "2026-12-08：五篇工件说明误作摘要的论文，按标题补充保守方向；待原文摘要补充后重新核对。"
+}

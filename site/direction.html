@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>研究方向 · Awesome Security Papers</title>
+  <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
+  <link rel="stylesheet" href="styles.css?v=19">
+</head>
+<body data-page="direction">
+  <header class="topbar">
+    <a class="brand" href="./"><strong>Awesome Security Papers</strong></a>
+    <nav class="topnav" aria-label="站点导航">
+      <a href="./" data-nav="home">首页</a>
+      <a href="directions.html" data-nav="directions" class="active">研究方向</a>
+      <a href="library.html" data-nav="library">论文库</a>
+      <a href="trends.html" data-nav="trends">年度趋势</a>
+      <a href="genealogy.html" data-nav="genealogy">作者与合作</a>
+      <a href="sources.html" data-nav="sources">数据来源</a>
+    </nav>
+  </header>
+
+  <main class="direction-page">
+    <div id="directionHero" class="hero compact"></div>
+
+    <section class="dp-section" aria-label="先读论文">
+      <div class="section-head"><h2>先读这三篇</h2></div>
+      <ol id="dpStarters" class="featured-list"></ol>
+    </section>
+
+    <section class="dp-section direction-analysis" aria-label="年度趋势与会议分布">
+      <div class="direction-analysis-grid">
+        <div class="direction-trend-column">
+          <div class="section-head"><h2>年度趋势</h2></div>
+          <section id="dpTrend" class="trend-panel" aria-label="年度趋势"></section>
+        </div>
+        <div class="direction-conference-column">
+          <div class="section-head"><h2>会议分布 <small>2021–2025</small></h2></div>
+          <div id="dpConferences" class="dp-conferences"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dp-section" aria-label="获奖与最新">
+      <div class="section-head"><h2>获奖与最新论文</h2></div>
+      <div class="dp-columns">
+        <div><h3 id="dpAwardedTitle">获奖论文</h3><ol id="dpAwarded" class="compact-list"></ol></div>
+        <div><h3>最新论文</h3><ol id="dpLatest" class="compact-list"></ol></div>
+      </div>
+    </section>
+
+    <section class="dp-section" aria-label="相邻方向">
+      <div class="section-head"><h2>相邻方向</h2></div>
+      <div id="dpAdjacent" class="direction-chips"></div>
+    </section>
+  </main>
+
+  <dialog id="paperDialog" aria-labelledby="paperDetailTitle">
+    <button class="close icon-button" id="closePaperDialog" title="关闭详情" aria-label="关闭详情"><img src="assets/icons/x.svg" alt=""></button>
+    <div id="paperDetail"></div>
+  </dialog>
+
+  <script src="preferences.js?v=5"></script>
+  <script src="data-model.js?v=9"></script>
+  <script src="app.js?v=16"></script>
+</body>
+</html>

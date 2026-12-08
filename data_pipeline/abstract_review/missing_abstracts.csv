@@ -1,0 +1,6 @@
+﻿paper_id,序号,会议,年份,论文标题,DOI,论文链接,会议列表页,摘要状态,问题,当前摘要来源,当前摘要,补充摘要,补充来源,核验备注
+BIG4-2016-2-00011,66,ACM CCS,2016,AdScale: Scalable Private Advertising with Practical Trusted Third Parties.,,,,缺失,标题推断，未收录原文摘要,title_inference,标题推断：该论文主要围绕computer security展开，具体问题、方法和实验结论需以论文正文为准。（会议：ACM CCS；非原文摘要）,,,
+BIG4-2019-2-00144,1346,ACM CCS,2019,WI is not Enough: Zero-Knowledge Contingent (Service) Payments Revisited.,10.1145/3319535.3354234,,,缺失,摘要字段为占位文字或页码,openalex,International audience,,,
+BIG4-2020-4-00089,2024,NDSS,2020,"Overcoming the ""Evil Twins"" Attack: Lessons Learned from the Industrial Battlefield.",,https://www.ndss-symposium.org/ndss-paper/6126/,,缺失,标题推断，未收录原文摘要,title_inference,标题推断：该论文主要围绕computer security展开，具体问题、方法和实验结论需以论文正文为准。（会议：NDSS；非原文摘要）,,,
+BIG4-2026-2-05275,7232,ACM CCS,2026,"One Proof to Rule Them All: Practical, Sublinear Verification for Actively Secure MPC on Z2k with Dishonest Majority and a Dealer",10.1145/3830454.3846562,,,缺失,摘要为空,openalex,"This artifact contains a prototype implementation of (n+1)-party computation over rings, using distributed zero-knowledge proofs.",,,
+BIG4-2026-2-05408,7365,ACM CCS,2026,Title withheld until the opening of the conference,,,,缺失,标题推断，未收录原文摘要,title_inference,标题推断：该论文主要围绕computer security展开，具体问题、方法和实验结论需以论文正文为准。（会议：ACM CCS；非原文摘要）,,,

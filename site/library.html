@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>论文库 · Awesome Security Papers</title>
+  <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
+  <link rel="stylesheet" href="styles.css?v=19">
+</head>
+<body data-page="library">
+  <header class="topbar">
+    <a class="brand" href="./"><strong>Awesome Security Papers</strong></a>
+    <nav class="topnav" aria-label="站点导航">
+      <a href="./" data-nav="home">首页</a>
+      <a href="directions.html" data-nav="directions">研究方向</a>
+      <a href="library.html" data-nav="library" class="active">论文库</a>
+      <a href="trends.html" data-nav="trends">年度趋势</a>
+      <a href="genealogy.html" data-nav="genealogy">作者与合作</a>
+      <a href="sources.html" data-nav="sources">数据来源</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero compact">
+      <h1>论文库：<span>检索与筛选</span></h1>
+    </section>
+
+    <section class="library">
+      <div class="library-toolbar" aria-label="筛选条件">
+        <label class="search"><img src="assets/icons/search.svg" alt=""><input id="search" type="search" placeholder="搜索标题、摘要、方向，或粘贴 DOI" aria-label="搜索论文标题、摘要、研究方向和会议"></label>
+        <label class="select-item"><span>方向</span><select id="direction"><option value="">全部方向</option></select></label>
+        <label class="select-item"><span>会议</span><select id="conference"><option value="">全部四大会</option></select></label>
+        <label class="select-item"><span>论文</span><select id="paperFilter"><option value="">全部论文</option><option value="awarded">获奖论文</option><option value="original">有原文摘要</option><option value="overview">有概览图</option></select></label>
+        <label class="select-item"><span>方法</span><select id="methodFilter"><option value="">全部方法</option><option value="user-study">用户研究</option><option value="measurement">大规模测量</option><option value="formal-methods">形式化验证</option><option value="open-artifact">公开代码/工件</option><option value="vuln-disclosure">CVE/漏洞披露</option></select></label>
+        <label class="select-item"><span>排序</span><select id="sort"><option value="relevance">按相关度</option><option value="year_desc">年份从新到旧</option><option value="year_asc">年份从旧到新</option><option value="citations_desc">被引从高到低</option><option value="title_asc">标题 A–Z</option></select></label>
+        <button id="reset" type="button" class="ghost small" title="重置筛选">重置</button>
+      </div>
+      <div class="library-actions" aria-label="导出与分享">
+        <span id="libraryToolbarCount" class="library-count" aria-live="polite"></span>
+        <span class="action-spacer"></span>
+        <button id="copyLink" type="button" class="ghost small">复制筛选链接</button>
+        <button id="exportBib" type="button" class="ghost small">导出 BibTeX</button>
+        <button id="exportRis" type="button" class="ghost small">导出 RIS</button>
+        <button id="exportCsv" type="button" class="ghost small">导出 CSV</button>
+      </div>
+      <p id="searchStatus" class="library-count" role="status"></p>
+      <div class="year-filter" aria-label="发表年份筛选">
+        <div class="year-heading"><strong>发表年份</strong><output id="yearValue" for="yearFrom yearTo" aria-live="polite">全部年份</output></div>
+        <div class="year-track-wrap">
+          <span id="yearStart">2016</span>
+          <div class="year-slider-box">
+            <div class="year-range-track"><i id="yearRangeFill"></i></div>
+            <input id="yearFrom" type="range" min="2016" max="2026" step="1" value="2016" aria-label="发表年份起始">
+            <input id="yearTo" type="range" min="2016" max="2026" step="1" value="2026" aria-label="发表年份结束">
+          </div>
+          <span id="yearEnd">2026</span>
+        </div>
+      </div>
+      <div id="activeFilters" class="active-filters"></div>
+      <details class="trend-disclosure"><summary>查看当前结果的年度趋势</summary><section id="trendPanel" class="trend-panel" aria-label="当前筛选的年度发文趋势"></section></details>
+      <ol id="paperList" class="paper-cards" aria-live="polite"></ol>
+      <nav id="pagination" class="pagination" aria-label="论文分页" hidden>
+        <button id="pagePrevious" type="button" class="text-button">上一页</button>
+        <span id="pageSummary" aria-live="polite"></span>
+        <span id="pageNumbers" class="page-numbers" aria-label="页码"></span>
+        <label class="page-jump">跳至 <input id="pageJump" type="number" min="1" value="1" aria-label="页码"> 页</label>
+        <button id="pageNext" type="button" class="text-button">下一页</button>
+      </nav>
+      <div id="empty" class="empty" hidden><h3>没有符合条件的论文</h3><p>当前年份、会议、方向或关键词组合下没有匹配论文。可逐项松开筛选再试。</p><button id="emptyReset" type="button" class="ghost small">重置筛选</button></div>
+      <div id="loadError" class="empty" hidden><h3>数据加载失败</h3><p>请通过本地网站地址访问。</p><button id="retry" type="button" class="ghost small">重新加载</button></div>
+    </section>
+  </main>
+
+  <dialog id="paperDialog" aria-labelledby="paperDetailTitle">
+    <button class="close icon-button" id="closePaperDialog" title="关闭详情" aria-label="关闭详情"><img src="assets/icons/x.svg" alt=""></button>
+    <div id="paperDetail"></div>
+  </dialog>
+
+  <script src="preferences.js?v=5"></script>
+  <script src="data-model.js?v=9"></script>
+  <script src="app.js?v=16"></script>
+</body>
+</html>

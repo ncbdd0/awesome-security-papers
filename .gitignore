@@ -1,0 +1,17 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# 本地缓存与临时产物
+__pycache__/
+*.pyc
+.playwright-mcp/
+worktrees/
+*.zip
+*.tar.gz
+
+# 抓取审计缓存（体积过大，不入库）
+data_pipeline/overview_audit/
