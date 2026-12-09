@@ -31,6 +31,7 @@ LISTING_PAT = re.compile(r"accepted-papers|/schedule|/program/|awards\.html|tech
 HONORABLE_MENTION = "honorable mention"
 MODEL_ASSIGNMENTS = HERE / "unclassified_assignments.json"
 ABSTRACT_FIXES = HERE / "abstract_fixes.json"
+LINK_FIXES = HERE / "link_fixes_20261209.json"
 OVERVIEW_MANIFEST = HERE / "overview_manifest.json"
 
 # 摘要证据标签（规则识别，站点上仅作筛选参考并明确标注）
@@ -611,6 +612,14 @@ def load_abstract_fixes():
     return payload.get("fixes", {})
 
 
+def load_link_fixes():
+    """补采的 DOI / 官方页覆盖表：paper_id -> {doi, doi_source, doi_is_preprint, url, url_source}。"""
+    if not LINK_FIXES.exists():
+        return {}
+    payload = json.load(open(LINK_FIXES, encoding="utf-8"))
+    return payload.get("fixes", {})
+
+
 def load_title_fixes():
     """经过人工核对的论文标题修订：paper_id -> {title, expected_*, ...}。"""
     if not ABSTRACT_FIXES.exists():
@@ -631,6 +640,8 @@ def curated_fix_matches_row(fix, row):
         if key not in fix:
             continue
         wanted = str(fix[key]).strip().lower() if key == "expected_doi" else str(fix[key]).strip()
+        if key == "expected_doi" and not wanted:
+            continue  # empty expectation = no DOI at collection time; later supplements may fill it
         if wanted != actual:
             return False
     return True
@@ -688,6 +699,7 @@ def main():
     model_assignments = load_model_assignments()
     model_assigned = 0
     abstract_fixes = load_abstract_fixes()
+    link_fixes = load_link_fixes()
     title_fixes = load_title_fixes()
     overview = json.loads(OVERVIEW_MANIFEST.read_text(encoding="utf-8")).get("papers", {}) if OVERVIEW_MANIFEST.exists() else {}
     fixed_abstracts = 0
@@ -740,6 +752,16 @@ def main():
                 dirs = valid[:3]
                 model_assigned += 1
         url, conference_url, doi = paper_links(r, shared_urls)
+        link_fix = link_fixes.get(pid, {})
+        doi_source = ""
+        url_source = ""
+        if link_fix:
+            if not doi and link_fix.get("doi"):
+                doi = link_fix["doi"]
+                doi_source = link_fix.get("doi_source", "")
+            if not url and link_fix.get("url"):
+                url = link_fix["url"]
+                url_source = link_fix.get("url_source", "")
         paper = {"id": pid, "title": paper_title, "conference": r["会议"].strip(),
                  "year": year, "url": url, "direction_ids": dirs,
                  "abstract_original": abstract_original}
@@ -749,8 +771,14 @@ def main():
             paper["title_corrected"] = True
         if conference_url:
             paper["conference_url"] = conference_url
+        if url and url_source:
+            paper["url_source"] = url_source
         if doi:
             paper["doi"] = doi
+            if doi_source:
+                paper["doi_source"] = doi_source
+            if link_fix.get("doi_is_preprint"):
+                paper["doi_is_preprint"] = True
         award_row = awards.get(pid)
         award = (award_row.get("奖项", "").strip() if award_row else "") or paper_award(r)
         if HONORABLE_MENTION in award.lower():
@@ -775,6 +803,10 @@ def main():
                   "authors": paper_author_names(r)}
         if pid in overview:
             detail["overview"] = overview[pid]
+        if doi_source:
+            detail["doi_source"] = doi_source
+        if url_source:
+            detail["url_source"] = url_source
         if artifact_description:
             detail["artifact_description"] = artifact_description
         if use_fix:
@@ -831,7 +863,9 @@ def main():
         "direction_group_count": len(groups),
         "awarded_papers": sum(1 for p in papers if p.get("award")),
         "papers_with_doi": sum(1 for p in papers if p.get("doi")),
+        "papers_with_doi_preprint": sum(1 for p in papers if p.get("doi_is_preprint")),
         "papers_with_official_url": sum(1 for p in papers if p.get("url")),
+        "papers_with_abstract_original": sum(1 for p in papers if p.get("abstract_original")),
         "papers_with_overview": sum(1 for p in papers if overview.get(p["id"], {}).get("image")),
         "papers_with_reviewed_overview": sum(1 for p in papers if overview.get(p["id"], {}).get("image") and overview[p["id"]].get("reviewed")),
         "papers_with_citations": sum(1 for p in papers if p.get("citations") is not None),
@@ -848,6 +882,7 @@ def main():
             "（人工抽查，明细见 data_pipeline/unclassified_assignments.json）。",
             f"摘要补抓与订正：{fixed_abstracts - fixed_kb_abstracts} 篇摘要采用公开来源"
             "（top4 安全知识库、会议官网、OpenAlex、Semantic Scholar、arXiv 等，明细与溯源见 paper-details 的 abstract_source 字段）。",
+            "2026-12-09 合并补充采集：392 篇摘要补充/校正；1,899 篇补充 DOI（其中 673 篇为 arXiv 预印本 DOI）、4,115 篇补充出版商官方页（Crossref）。",
             f"2026-12-08 摘要补充数据集合并 {imported_abstracts} 篇；部分截断内容经会议页面或论文 PDF 核对恢复，"
             "逐条变更记录见 data_pipeline/abstract_review/abstract_import_20261208.json。",
             f"安全知识库订正：{fixed_kb_abstracts} 篇错误、残缺或缺失摘要，{fixed_titles} 篇题目经核对后订正；"
@@ -900,6 +935,11 @@ def main():
     collaboration = build_collaboration(papers, catalog)
     write_json(SITE / "collaboration.json", collaboration)
 
+    # 方向年度统计：发文数 / 学者数 / 机构数（方向专题页年度变化切换）
+    direction_stats = build_direction_stats(papers, catalog, affs_by_paper,
+                                            [d["id"] for d in directions])
+    write_json(SITE / "direction-stats.json", direction_stats)
+
     for path in SITE.glob("paper-details/*.json*"):
         path.unlink()
     detail_dir = SITE / "paper-details"
@@ -917,6 +957,51 @@ def main():
           f"model_assigned={model_assigned} unclassified={remaining_unclassified} "
         f"abstracts_fixed={fixed_abstracts} kb_abstracts_corrected={fixed_kb_abstracts} titles_corrected={fixed_titles} "
           f"data={size / 1048576:.1f}MB search_index={index_size / 1048576:.2f}MB gzip")
+
+
+def build_direction_stats(papers, catalog, affs_by_paper, direction_ids):
+    """按方向 × 年份聚合：发文数、学者数、机构数（方向页年度变化切换用）。"""
+    years = sorted({p["year"] for p in papers})
+    dirs = ["__all__"] + list(direction_ids)
+    stats = {d: {"papers": {y: 0 for y in years},
+                 "authors": {y: set() for y in years},
+                 "institutions": {y: set() for y in years}} for d in dirs}
+    paper_by_id = {p["id"]: p for p in papers}
+    for p in papers:
+        buckets = [d for d in dirs if d == "__all__" or d in p["direction_ids"]]
+        for d in buckets:
+            stats[d]["papers"][p["year"]] += 1
+    for author in catalog:
+        seen = set()
+        for entry in author["papers"]:
+            p = paper_by_id.get(entry["paper_id"])
+            if not p or p["year"] not in stats["__all__"]["authors"]:
+                continue
+            for d in ("__all__", *p["direction_ids"]):
+                key = (d, p["year"])
+                if key not in seen:
+                    seen.add(key)
+                    stats[d]["authors"][p["year"]].add(author["key"])
+    for pid, rows in affs_by_paper.items():
+        p = paper_by_id.get(pid)
+        if not p:
+            continue
+        insts = set()
+        for row in rows:
+            for inst in [x.strip() for x in row["institution_canonical"].split(";") if x.strip()]:
+                insts.add(inst)
+        if not insts:
+            continue
+        for d in ("__all__", *p["direction_ids"]):
+            stats[d]["institutions"][p["year"]] |= insts
+    out = {}
+    for d in dirs:
+        out[d] = {
+            "papers": [stats[d]["papers"][y] for y in years],
+            "authors": [len(stats[d]["authors"][y]) for y in years],
+            "institutions": [len(stats[d]["institutions"][y]) for y in years],
+        }
+    return {"generated_at": date.today().isoformat(), "years": years, "directions": out}
 
 
 def affiliation_locations(row):

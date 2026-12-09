@@ -13,12 +13,15 @@ const state = {
   relatedPapers: null,
   papers: [], page: 0, listToken: 0, paperDialogId: null,
   authorCatalog: null, paperCoauthors: new Map(), authorInstitutions: null,
-  network: { direction: "__all__", authorKey: null, view: "network", collaboration: null,
-             countries: null, geo: null, geoLoading: null },
+  directionStats: null, directionMetric: "papers",
+  network: { direction: "__all__", authorKey: null, countries: null, geo: null,
+             geoLoading: null, countryStats: null, treeOpen: null, treeClosed: null,
+             treeCards: null, mapCountry: null, collabPage: 1 },
   trendConference: "", compare: [],
   options: { direction: "", search: "", conference: "", paperFilter: "", methodTag: "", yearFrom: "", yearTo: "", sort: "relevance" },
 };
 const PAGE_SIZE = 20;
+const COLLAB_PAGE_SIZE = 10;
 // vivid-illustration「粉彩少女」分类配色。
 const conferenceColors = { "ACM CCS": "#E9687A", "IEEE S&P": "#9693B6", "NDSS": "#C6A497", "USENIX Security": "#F1837A" };
 const compareColors = ["#E9687A", "#9693B6", "#C6A497"];
@@ -600,6 +603,53 @@ function renderDirectionRows() {
 }
 
 /* ── 方向专题页 ── */
+async function loadDirectionStats() {
+  if (state.directionStats) return state.directionStats;
+  const payload = await loadJSON("data/direction-stats.json.gz");
+  state.directionStats = payload;
+  return payload;
+}
+// 单指标柱状图（学者数 / 机构数）：与发文量堆叠图不同的单色柱状。
+function renderMetricBars(container, years, values, { title, note = "", accent = "#3d5f56" } = {}) {
+  const max = Math.max(1, ...values);
+  const W = 780, H = 200, top = 18, bottom = 28, left = 44, right = 8;
+  const plotW = W - left - right, plotH = H - top - bottom;
+  const slot = plotW / years.length, barW = Math.min(38, slot * 0.62);
+  const bars = years.map((year, i) => {
+    const x = left + i * slot + (slot - barW) / 2;
+    const h = Math.max(values[i] ? 1.5 : 0, values[i] / max * plotH);
+    const snapshot = yearIsSnapshot(year);
+    const dash = snapshot ? ` stroke-dasharray="3 2.4"` : "";
+    const frame = snapshot ? `<rect x="${(x - 1.6).toFixed(1)}" y="${(top + plotH - h - 1.6).toFixed(1)}" width="${(barW + 3.2).toFixed(1)}" height="${(h + 3.2).toFixed(1)}" fill="none" stroke="#8a641f" stroke-width="1"${dash}/>` : "";
+    const label = snapshot ? `<text class="trend-snapshot-tag" x="${(x + barW / 2).toFixed(1)}" y="${(top + plotH - h - 7).toFixed(1)}" text-anchor="middle">快照</text>` : "";
+    return `<g class="trend-bar${snapshot ? " snapshot" : ""}" data-trend-year="${year}"><title>${year} 年 · ${values[i].toLocaleString()}</title><rect x="${x.toFixed(1)}" y="${(top + plotH - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${accent}"/>${frame}${label}<text class="trend-count" x="${(x + barW / 2).toFixed(1)}" y="${(top + plotH - h - (snapshot ? 18 : 4)).toFixed(1)}" text-anchor="middle">${values[i]}</text><text class="trend-axis" x="${(x + barW / 2).toFixed(1)}" y="${H - 9}" text-anchor="middle">${year}</text></g>`;
+  }).join("");
+  q(container).innerHTML = `<div class="trend-head"><h2>${esc(title)}</h2>${note ? `<span class="trend-note">${esc(note)}</span>` : ""}</div>
+    <svg class="trend-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
+      <line x1="${left}" y1="${top}" x2="${W - right}" y2="${top}" stroke="#e4e9ef"/>
+      <line x1="${left}" y1="${top + plotH}" x2="${W - right}" y2="${top + plotH}" stroke="#d4dce6"/>
+      ${[1, 0.5, 0].map(f => `<text class="trend-axis" x="${left - 6}" y="${top + plotH * (1 - f) + 4}" text-anchor="end">${Math.round(max * f)}</text>`).join("")}
+      ${bars}
+    </svg>`;
+}
+// 方向页会议分布：按指定年份展示四大会各自论文数。
+function renderDirectionConferences(id, year) {
+  const confs = state.data.meta.conferences;
+  const confCounts = new Map(confs.map(c => [c, 0]));
+  state.data.papers.forEach(p => {
+    if (p.year === year && p.direction_ids.includes(id) && confCounts.has(p.conference)) {
+      confCounts.set(p.conference, confCounts.get(p.conference) + 1);
+    }
+  });
+  const confTotal = [...confCounts.values()].reduce((a, b) => a + b, 0);
+  q("#dpConfYearNote").textContent = `${year} 年 · 共 ${confTotal} 篇`;
+  q("#dpConferences").innerHTML = confs.map(c => {
+    const n = confCounts.get(c), pct = confTotal ? n / confTotal * 100 : 0;
+    return `<div class="dp-conf-row"><span class="dp-conf-name">${esc(c)}</span>
+      <span class="dp-conf-bar"><i style="width:${Math.max(2, pct).toFixed(1)}%;background:${conferenceColors[c]}"></i></span>
+      <span class="dp-conf-value">${n} 篇 · ${pct.toFixed(1)}%</span></div>`;
+  }).join("") || '<p class="muted">该年份此方向无论文。</p>';
+}
 async function initDirectionPage() {
   const id = new URLSearchParams(location.search).get("id") || "";
   const d = state.directionById.get(id);
@@ -617,23 +667,52 @@ async function initDirectionPage() {
     .sort((a, b) => b.citations - a.citations).slice(0, 3);
   const fallback = starters.length ? starters : dirPapers.filter(p => p.citations !== undefined).sort((a, b) => b.citations - a.citations).slice(0, 3);
   q("#dpStarters").innerHTML = fallback.map(featuredItem).join("");
-  // 趋势
-  renderTrendPanel(dirPapers, "#dpTrend", { direction: id, hideHead: true, showTotalLine: true });
+  // 年度统计（发文 / 学者 / 机构），默认发文量用堆叠图，其余用单色柱。
+  let dirStats = null;
+  const renderMetric = () => {
+    const curMetric = state.directionMetric || "papers";
+    if (curMetric === "authors" && dirStats) {
+      renderMetricBars("#dpTrend", years, dirStats.authors, { title: `${d.name} · 年度学者数`, note: "该方向每年署名学者数（按身份键去重）" });
+    } else if (curMetric === "institutions" && dirStats) {
+      renderMetricBars("#dpTrend", years, dirStats.institutions, { title: `${d.name} · 年度机构数`, note: "该方向每年参与机构数（按规范名去重）" });
+    } else {
+      renderTrendPanel(dirPapers, "#dpTrend", { direction: id, hideHead: false, showTotalLine: true, title: `${d.name} · ` });
+    }
+  };
+  // 切换键初始态同步
+  document.querySelectorAll("[data-dir-metric]").forEach(button => {
+    const active = button.dataset.dirMetric === (state.directionMetric || "papers");
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("active", active);
+  });
+  loadDirectionStats().then(payload => {
+    if (payload.directions[id]) dirStats = payload.directions[id];
+    renderMetric();
+  }).catch(() => renderMetric());
+  renderMetric();
+  // 默认会议分布取最近完整年份
+  const completeYears = years.filter(y => !yearIsSnapshot(y));
+  const defaultConfYear = completeYears.at(-1) ?? lastYear;
+  renderDirectionConferences(id, defaultConfYear);
+  // 趋势图点击年份 -> 联动右侧会议分布
   q("#dpTrend").onclick = event => {
     const bar = event.target.closest("[data-trend-year]");
-    if (bar) location.href = `library.html?direction=${encodeURIComponent(id)}&from=${bar.dataset.trendYear}&to=${bar.dataset.trendYear}`;
+    if (bar) {
+      renderDirectionConferences(id, Number(bar.dataset.trendYear));
+      return;
+    }
   };
-  // 会议分布（2021–2025）
-  const confs = state.data.meta.conferences;
-  const confCounts = new Map(confs.map(c => [c, 0]));
-  dirPapers.forEach(p => { if (p.year >= 2021 && p.year <= 2025 && confCounts.has(p.conference)) confCounts.set(p.conference, confCounts.get(p.conference) + 1); });
-  const confTotal = [...confCounts.values()].reduce((a, b) => a + b, 0);
-  q("#dpConferences").innerHTML = confs.map(c => {
-    const n = confCounts.get(c), pct = confTotal ? n / confTotal * 100 : 0;
-    return `<div class="dp-conf-row"><span class="dp-conf-name">${esc(c)}</span>
-      <span class="dp-conf-bar"><i style="width:${Math.max(2, pct).toFixed(1)}%;background:${conferenceColors[c]}"></i></span>
-      <span class="dp-conf-value">${n} 篇 · ${pct.toFixed(1)}%</span></div>`;
-  }).join("");
+  // 指标切换键
+  document.querySelectorAll("[data-dir-metric]").forEach(button => {
+    button.onclick = () => {
+      state.directionMetric = button.dataset.dirMetric;
+      document.querySelectorAll("[data-dir-metric]").forEach(other => {
+        other.setAttribute("aria-pressed", String(other === button));
+        other.classList.toggle("active", other === button);
+      });
+      renderMetric();
+    };
+  });
   // 获奖 / 最新
   const awarded = dirPapers.filter(p => p.award).sort((a, b) => b.year - a.year).slice(0, 12);
   const latest = [...dirPapers].sort((a, b) => b.year - a.year || a.id.localeCompare(b.id)).filter(p => p.year === lastYear).slice(0, 12);
@@ -844,12 +923,12 @@ function preparePaperSearch(query, generation = state.searchGeneration) {
   });
 }
 
-/* ── 合作关系网络（力导向图）：缩略图 + 放大页 + 学者卡片 ── */
-const NETWORK_SIZES = {
-  thumb: { width: 900, height: 300, showLabels: false, maxNodes: 36 },
-  big: { width: 1360, height: 760, showLabels: true, maxNodes: 36 },
-  ego: { width: 1360, height: 800, showLabels: true, maxNodes: 26 },
-};
+/* ── 作者与合作：发文量柱状排行 + 合作节点树 + 单学者合作列表 ── */
+// 全部数据都在浏览器端由 authors.json 聚合：论文 → 作者键，再按方向筛选。
+const TREE_LIMITS = { seeds: 40, maxDepth: 2, firstLevel: 6, deeperLevel: 4, minShared: 2 };
+const RANK_LIMIT = 30;
+let coauthorIndex = null;
+
 async function loadAuthorInstitutions() {
   if (state.authorInstitutions) return state.authorInstitutions;
   try {
@@ -871,11 +950,121 @@ async function loadAuthorCatalog() {
   }));
   return state.authorCatalog;
 }
+// paper_id → 作者键数组；方向过滤与配对统计共用这一份索引。
+function getCoauthorIndex() {
+  if (coauthorIndex) return coauthorIndex;
+  const byPaper = new Map();
+  (state.authorCatalog || []).forEach(author => author.papers.forEach(entry => {
+    if (!byPaper.has(entry.paper_id)) byPaper.set(entry.paper_id, []);
+    byPaper.get(entry.paper_id).push(author.key);
+  }));
+  const byKey = new Map((state.authorCatalog || []).map(author => [author.key, author]));
+  coauthorIndex = { byPaper, byKey };
+  return coauthorIndex;
+}
+function inDirection(paper, direction) {
+  return !direction || direction === "__all__" || (paper?.direction_ids || []).includes(direction);
+}
+// 单次遍历同时得到：方向内发文量、方向内配对合著数。
+function aggregateCollaboration(direction) {
+  const { byPaper } = getCoauthorIndex();
+  const counts = new Map();
+  const pairCounts = new Map();
+  for (const [paperId, keys] of byPaper) {
+    if (!inDirection(state.byPaper.get(paperId), direction)) continue;
+    for (const key of keys) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  for (const [paperId, keys] of byPaper) {
+    if (!inDirection(state.byPaper.get(paperId), direction)) continue;
+    const core = keys.filter(key => (counts.get(key) || 0) >= TREE_LIMITS.minShared);
+    for (let i = 0; i < core.length; i += 1) {
+      for (let j = i + 1; j < core.length; j += 1) {
+        const a = core[i] < core[j] ? core[i] : core[j];
+        const b = core[i] < core[j] ? core[j] : core[i];
+        const pairKey = `${a}\u0000${b}`;
+        pairCounts.set(pairKey, (pairCounts.get(pairKey) || 0) + 1);
+      }
+    }
+  }
+  return { counts, pairCounts };
+}
+// 合著 ≥2 篇的邻接表；只保留给定节点集合内部的边。
+function coauthorAdjacency(pairCounts, nodeSet, minWeight = TREE_LIMITS.minShared) {
+  const adjacency = new Map();
+  const ensure = key => {
+    if (!adjacency.has(key)) adjacency.set(key, new Map());
+    return adjacency.get(key);
+  };
+  nodeSet.forEach(key => ensure(key));
+  for (const [pairKey, weight] of pairCounts) {
+    if (weight < minWeight) continue;
+    const separator = pairKey.indexOf("\u0000");
+    const a = pairKey.slice(0, separator), b = pairKey.slice(separator + 1);
+    if (!nodeSet.has(a) || !nodeSet.has(b)) continue;
+    ensure(a).set(b, weight);
+    ensure(b).set(a, weight);
+  }
+  return adjacency;
+}
+function authorName(key) {
+  return getCoauthorIndex().byKey.get(key)?.name || key;
+}
+function authorTotal(key) {
+  return getCoauthorIndex().byKey.get(key)?.paper_count || 0;
+}
+// 节点树：每个高产作者各成一棵"个人合作树"，向下展开两层合著关系。
+// 一层是主要合作者（按合著数排序），二层是合作者的主要合作者，用来暴露同一课题组的成员。
+// 同一作者只出现在一棵树里（先出现的树优先占用），避免重复阅读。
+function buildCollaborationForest(direction) {
+  const { counts, pairCounts } = aggregateCollaboration(direction);
+  const ranked = [...counts.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1] || authorTotal(b[0]) - authorTotal(a[0]) || authorName(a[0]).localeCompare(authorName(b[0])));
+  if (!ranked.length) return { forest: [], counts, ranked };
+  const adjacency = coauthorAdjacency(pairCounts, new Set(ranked.map(([key]) => key)));
+  const placed = new Set();
+  const forest = [];
+  for (const [seedKey, seedPapers] of ranked.slice(0, TREE_LIMITS.seeds)) {
+    if (placed.has(seedKey)) continue;
+    const children = new Map();
+    const depth = new Map([[seedKey, 0]]);
+    const members = [seedKey];
+    placed.add(seedKey);
+    let frontier = [seedKey];
+    for (let level = 1; level <= TREE_LIMITS.maxDepth; level += 1) {
+      const nextFrontier = [];
+      for (const parentKey of frontier) {
+        const breadth = level === 1 ? TREE_LIMITS.firstLevel : TREE_LIMITS.deeperLevel;
+        const kids = [...(adjacency.get(parentKey) || new Map()).entries()]
+          .filter(([neighbor, weight]) => weight >= TREE_LIMITS.minShared && !depth.has(neighbor))
+          .sort((a, b) => b[1] - a[1] || (counts.get(b[0]) - counts.get(a[0])))
+          .slice(0, breadth)
+          .map(([neighbor, weight]) => ({ key: neighbor, weight }));
+        children.set(parentKey, kids);
+        for (const kid of kids) {
+          depth.set(kid.key, level);
+          placed.add(kid.key);
+          members.push(kid.key);
+          nextFrontier.push(kid.key);
+        }
+      }
+      frontier = nextFrontier;
+      if (!frontier.length) break;
+    }
+    const papers = members.reduce((sum, member) => sum + (counts.get(member) || 0), 0);
+    const hidden = members.reduce((sum, member) => {
+      const known = (adjacency.get(member) || new Map()).size;
+      return sum + Math.max(0, known - (children.get(member) || []).length - (depth.get(member) ? 1 : 0));
+    }, 0);
+    forest.push({ root: seedKey, children, depth, size: members.length, papers, count: seedPapers, hidden });
+  }
+  return { forest, counts, ranked, adjacency };
+}
 function renderNetworkDirectionChips() {
-  const dir = state.network.direction;
-  const chips = [`<button type="button" class="chip${dir === "__all__" ? " active" : ""}" data-network-direction="__all__">全部方向<small>${(state.network.collaboration.__all__?.papers || 0).toLocaleString()}</small></button>`];
-  state.data.directions.forEach(d => {
-    chips.push(`<button type="button" class="chip${dir === d.id ? " active" : ""}" data-network-direction="${esc(d.id)}">${esc(d.name)}<small>${(state.network.collaboration[d.id]?.papers || 0).toLocaleString()}</small></button>`);
+  const direction = state.network.direction;
+  const chips = [`<button type="button" class="chip${direction === "__all__" ? " active" : ""}" data-network-direction="__all__">全部方向</button>`];
+  state.data.directions.forEach(item => {
+    chips.push(`<button type="button" class="chip${direction === item.id ? " active" : ""}" data-network-direction="${esc(item.id)}">${esc(item.name)}</button>`);
   });
   q("#networkDirections").innerHTML = chips.join("");
 }
@@ -884,9 +1073,12 @@ function renderAuthorSuggestions(query) {
   if (!list) return;
   if (!state.authorCatalog || !query) { list.hidden = true; return; }
   const keyword = query.normalize("NFKC").toLocaleLowerCase();
-  const matches = state.authorCatalog.filter(a => a.name.toLocaleLowerCase().includes(keyword)).slice(0, 12);
-  list.innerHTML = matches.map(a => `<button type="button" role="option" data-author-key="${esc(a.key)}">
-      <b>${esc(displayName(a))}</b><span>${a.paper_count} 篇 · 一作 ${a.first_count} · 末位 ${a.last_count} · 通讯标注 ${a.corresponding_count}</span></button>`).join("")
+  const matches = state.authorCatalog
+    .filter(author => author.name.toLocaleLowerCase().includes(keyword))
+    .sort((a, b) => b.paper_count - a.paper_count)
+    .slice(0, 12);
+  list.innerHTML = matches.map(author => `<button type="button" role="option" data-author-key="${esc(author.key)}">
+      <b>${esc(displayName(author))}</b><span>${author.paper_count} 篇 · 一作 ${author.first_count} · 末位 ${author.last_count}</span></button>`).join("")
     || '<p class="suggestion-note">没有匹配的作者</p>';
   list.hidden = false;
 }
@@ -894,256 +1086,277 @@ function saveNetworkURL() {
   const params = new URLSearchParams();
   if (state.network.direction !== "__all__") params.set("direction", state.network.direction);
   if (state.network.authorKey) params.set("author", state.network.authorKey);
-  if (NETWORK_PAGE) history.replaceState(null, "", `network.html${params.size ? `?${params}` : ""}`);
-  else history.replaceState(null, "", `genealogy.html${params.size ? `?${params}` : ""}`);
-}
-async function loadCollaboration() {
-  if (state.network.collaboration) return state.network.collaboration;
-  const payload = await loadJSON("data/collaboration.json.gz");
-  state.network.collaboration = payload.directions;
-  return state.network.collaboration;
+  const page = NETWORK_PAGE ? "network.html" : "genealogy.html";
+  history.replaceState(null, "", `${page}${params.size ? `?${params}` : ""}`);
 }
 function displayName(author) {
   return author.name + (author.ambiguous ? "（同名待消歧）" : "");
-}
-// 简单力导向布局：斥力 + 弹簧 + 向心力；中心节点（若有）钉住。
-function forceLayout(nodes, edges, { width, height, pinnedId = null, iterations = 320 }) {
-  const cx = width / 2, cy = height / 2;
-  const N = nodes.length;
-  nodes.forEach((node, i) => {
-    const angle = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, N);
-    node.x = cx + (width * 0.3) * Math.cos(angle);
-    node.y = cy + (height * 0.3) * Math.sin(angle);
-  });
-  const index = new Map(nodes.map((n, i) => [n.id, i]));
-  for (let iter = 0; iter < iterations; iter++) {
-    const cooling = 1 - iter / iterations;
-    for (let i = 0; i < N; i++) {
-      for (let j = i + 1; j < N; j++) {
-        const a = nodes[i], b = nodes[j];
-        let dx = a.x - b.x, dy = a.y - b.y;
-        let dist2 = dx * dx + dy * dy;
-        if (dist2 < 1) { dx = (i - j) * 0.7 + 0.4; dy = 0.5; dist2 = dx * dx + dy * dy; }
-        const minDist = (a.r + b.r + 14) ** 2;
-        const force = Math.min(3600, 26000 / dist2) + (dist2 < minDist ? 2.2 : 0);
-        const dist = Math.sqrt(dist2);
-        const fx = dx / dist * force, fy = dy / dist * force;
-        a.fx += fx; a.fy += fy; b.fx -= fx; b.fy -= fy;
-      }
-    }
-    for (const edge of edges) {
-      const a = nodes[index.get(edge.a)], b = nodes[index.get(edge.b)];
-      if (!a || !b) continue;
-      const dx = b.x - a.x, dy = b.y - a.y;
-      const dist = Math.max(1, Math.hypot(dx, dy));
-      const rest = 88 + 60 / Math.sqrt(edge.w);
-      const force = (dist - rest) * 0.045;
-      const fx = dx / dist * force, fy = dy / dist * force;
-      a.fx += fx; a.fy += fy; b.fx -= fx; b.fy -= fy;
-    }
-    for (const node of nodes) {
-      if (node.id === pinnedId) { node.x = cx; node.y = cy; node.fx = node.fy = 0; continue; }
-      node.fx += (cx - node.x) * 0.012;
-      node.fy += (cy - node.y) * 0.012;
-      const step = Math.min(14, Math.hypot(node.fx, node.fy)) * cooling;
-      const len = Math.max(0.001, Math.hypot(node.fx, node.fy));
-      node.x += node.fx / len * step;
-      node.y += node.fy / len * step;
-      node.x = Math.max(node.r + 6, Math.min(width - node.r - 6, node.x));
-      node.y = Math.max(node.r + 6, Math.min(height - node.r - 6, node.y));
-      node.fx = node.fy = 0;
-    }
-  }
-  return nodes;
 }
 const NETWORK_PAGE = PAGE === "network";
 function networkDirectionLabel() {
   return state.network.direction === "__all__" ? "全部方向" : directionName(state.network.direction);
 }
-function sharedTooltip(papers) {
-  return papers.map(p => `${p.paper.year} · ${p.paper.title.slice(0, 40)}${p.paper.citations !== undefined ? `（被引 ${p.paper.citations}）` : ""}`).join("\n");
-}
-function networkExpandHref() {
-  const params = new URLSearchParams();
-  if (state.network.direction !== "__all__") params.set("direction", state.network.direction);
-  if (state.network.authorKey) params.set("author", state.network.authorKey);
-  return `network.html${params.size ? `?${params}` : ""}`;
-}
-function renderNetworkHead({ title, meta, expandable, note }) {
+function networkHead({ kicker, title, meta, note, actions = "" }) {
   return `<div class="network-head">
       <div class="network-head-text">
+        ${kicker ? `<p class="network-kicker">${esc(kicker)}</p>` : ""}
         <h2>${esc(title)}</h2>
         <p class="network-sub">${esc(meta)}</p>
-        <p class="network-note">${note}</p>
+        ${note ? `<p class="network-note">${note}</p>` : ""}
       </div>
-      ${expandable ? `<div class="network-head-actions">
-        <a class="primary-button" href="${networkExpandHref()}" target="_blank" rel="noopener noreferrer">放大查看 ↗</a>
-        <span class="network-hint">在新页面打开完整网络</span>
-      </div>` : ""}
+      ${actions}
     </div>`;
+}
+// 发文量排行：横向柱状图，柱长按最大值归一，数值用等宽数字。
+function renderRankBarChart(direction) {
+  const { counts, ranked } = buildCollaborationForest(direction);
+  const rows = ranked.slice(0, RANK_LIMIT);
+  if (!rows.length) return "";
+  const max = rows[0][1];
+  const bars = rows.map(([key, count], index) => {
+    const width = Math.max(2, (count / max) * 100);
+    return `<li class="rank-row" data-author-jump="${esc(key)}" tabindex="0" role="button"
+        aria-label="${esc(authorName(key))}：该方向 ${count} 篇论文，查看合作列表">
+        <span class="rank-index">${index + 1}</span>
+        <span class="rank-name">${esc(authorName(key))}</span>
+        <span class="rank-track"><i style="width:${width.toFixed(1)}%"></i></span>
+        <span class="rank-count">${count}</span>
+      </li>`;
+  }).join("");
+  return `<section class="rank-panel" aria-labelledby="rankTitle">
+      <div class="rank-head">
+        <h3 id="rankTitle">${esc(networkDirectionLabel())} · 发文量排行</h3>
+        <p class="rank-note">按该方向论文数排序，取前 ${rows.length} 位；数字为该方向内署名论文数。</p>
+      </div>
+      <ol class="rank-list">${bars}</ol>
+    </section>`;
+}
+// 节点树：每位高产作者一棵个人合作树。树卡默认收起，展开后只铺开第一层合作者，
+// 再点合作者才展开第二层——逐层披露，避免一屏铺满几百行。
+const TREE_CARD_DEFAULT_OPEN = 3;
+function renderTreeNode(node, childrenMap, depthMap, counts, openSet, closedSet) {
+  const kids = childrenMap.get(node.key) || [];
+  const nodeDepth = depthMap.get(node.key) || 0;
+  const defaultOpen = nodeDepth === 0;
+  const expanded = kids.length
+    ? (openSet.has(node.key) ? true : closedSet.has(node.key) ? false : defaultOpen)
+    : false;
+  const total = counts.get(node.key) || 0;
+  const toggle = kids.length
+    ? `<button type="button" class="tree-toggle" data-tree-toggle="${esc(node.key)}"
+        aria-expanded="${expanded}" aria-label="${expanded ? "收起" : "展开"} ${esc(authorName(node.key))} 的 ${kids.length} 位合作者"
+        title="${expanded ? "收起" : `展开 ${kids.length} 位合作者`}"><span aria-hidden="true">${expanded ? "−" : "+"}</span></button>`
+    : '<span class="tree-toggle tree-toggle-empty" aria-hidden="true"></span>';
+  const row = `<li class="tree-node${kids.length ? " has-children" : ""}${expanded ? " is-open" : ""}">
+      <div class="tree-row" style="--depth:${nodeDepth}">
+        ${toggle}
+        <button type="button" class="tree-label" data-author-jump="${esc(node.key)}" title="查看 ${esc(authorName(node.key))} 的合作者列表">
+          <span class="tree-name">${esc(authorName(node.key))}</span>
+          <span class="tree-count">${total}</span>
+        </button>
+        ${node.weight ? `<span class="tree-weight" title="与该树上级作者的合著论文数">合著 ${node.weight}</span>` : '<span class="tree-root-tag">树根</span>'}
+      </div>`;
+  if (!kids.length) return `${row}</li>`;
+  const childRows = kids.map(kid => renderTreeNode(kid, childrenMap, depthMap, counts, openSet, closedSet)).join("");
+  return `${row}<ul class="tree-children">${childRows}</ul></li>`;
+}
+function renderForestTrees(direction) {
+  const { forest, counts } = buildCollaborationForest(direction);
+  if (!forest.length) return "";
+  const openSet = state.network.treeOpen || (state.network.treeOpen = new Set());
+  const closedSet = state.network.treeClosed || (state.network.treeClosed = new Set());
+  const cardOpen = state.network.treeCards || (state.network.treeCards = new Set(forest.slice(0, TREE_CARD_DEFAULT_OPEN).map(tree => tree.root)));
+  const cards = forest.map((tree, index) => {
+    const isOpen = cardOpen.has(tree.root);
+    const markup = renderTreeNode({ key: tree.root, weight: 0 }, tree.children, tree.depth, counts, openSet, closedSet);
+    const collaborators = tree.size - 1;
+    return `<article class="tree-card${isOpen ? " is-open" : ""}">
+        <details data-tree-card="${esc(tree.root)}"${isOpen ? " open" : ""}>
+          <summary class="tree-card-head">
+            <span class="tree-index">${index + 1}</span>
+            <span class="tree-card-name">${esc(authorName(tree.root))}</span>
+            <span class="tree-card-meta">${tree.count} 篇 · ${collaborators > 0 ? `${collaborators} 位合作者` : "暂无稳定合作者"}</span>
+            <span class="tree-card-caret" aria-hidden="true"></span>
+          </summary>
+          <ul class="tree-root">${markup}</ul>
+          <p class="tree-card-foot"><button type="button" class="tree-card-link" data-author-jump="${esc(tree.root)}">查看 ${esc(authorName(tree.root))} 的完整合作者列表 →</button></p>
+        </details>
+      </article>`;
+  }).join("");
+  return `<div class="tree-wrap">${cards}</div>`;
 }
 function renderNetwork() {
-  if (state.network.view === "map" && !NETWORK_PAGE) { renderMapNetwork(); return; }
+  const direction = state.network.direction;
   if (state.network.authorKey) {
-    const author = state.authorCatalog?.find(a => a.key === state.network.authorKey);
-    if (author) { renderEgoNetwork(author); return; }
+    const author = state.authorCatalog?.find(item => item.key === state.network.authorKey);
+    if (author) { renderCollaboratorList(author); return; }
     state.network.authorKey = null;
   }
-  renderForceNetwork();
-}
-function renderForceNetwork() {
-  const dir = state.network.direction;
-  const data = state.network.collaboration[dir] || { hubs: [], pairs: [], papers: 0, authors: 0 };
-  const size = NETWORK_PAGE ? NETWORK_SIZES.big : NETWORK_SIZES.thumb;
   const empty = q("#genealogyEmpty");
-  if (empty) empty.hidden = data.hubs.length > 0 || NETWORK_PAGE;
-  const panel = q("#authorPanel");
-  if (panel) panel.hidden = true;
+  if (empty) empty.hidden = true;
   const scholarSlot = q("#scholarCard");
   if (scholarSlot) scholarSlot.hidden = true;
-  if (!data.hubs.length) { q("#network").innerHTML = ""; return; }
-  const maxCount = Math.max(...data.hubs.map(h => h.paper_count), 1);
-  const radiusOf = count => NETWORK_PAGE
-    ? 12 + 26 * Math.pow(count / maxCount, 0.55)
-    : 6 + 14 * Math.pow(count / maxCount, 0.5);
-  const nodes = data.hubs.slice(0, size.maxNodes).map(hub => ({
-    id: hub.key, name: hub.name, count: hub.paper_count,
-    r: radiusOf(hub.paper_count), fx: 0, fy: 0,
-  }));
-  const ids = new Set(nodes.map(n => n.id));
-  const edges = data.pairs.filter(p => ids.has(p.a) && ids.has(p.b)).map(p => ({ a: p.a, b: p.b, w: p.weight }));
-  forceLayout(nodes, edges, { width: size.width, height: size.height,
-    iterations: NETWORK_PAGE ? 420 : 260 });
-  const index = new Map(nodes.map(n => [n.id, n]));
-  const edgeSvg = edges.map(edge => {
-    const a = index.get(edge.a), b = index.get(edge.b);
-    if (!a || !b) return "";
-    return `<line class="net-spoke" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke-width="${Math.min(4.5, 0.8 + edge.w * 0.65).toFixed(1)}"><title>${esc(a.name)} × ${esc(b.name)}：合著 ${edge.w} 篇</title></line>`;
-  }).join("");
-  const nodeSvg = nodes.map(node => {
-    const label = node.name.length > 14 ? `${node.name.slice(0, 13)}…` : node.name;
-    const labelSvg = size.showLabels
-      ? `<text class="net-node-label" x="${node.x.toFixed(1)}" y="${(node.y + node.r + 15).toFixed(1)}" text-anchor="middle">${esc(label)}</text>`
-      : "";
-    return `<g class="net-hub" data-author-key="${esc(node.id)}" style="cursor:pointer">
-      <title>${esc(node.name)} · 该方向 ${node.count} 篇 · 点击查看学者信息</title>
-      <circle cx="${node.x.toFixed(1)}" cy="${node.y.toFixed(1)}" r="${node.r.toFixed(1)}" class="net-hub-circle"/>
-      <text class="net-hub-count" x="${node.x.toFixed(1)}" y="${(node.y + 4).toFixed(1)}" text-anchor="middle">${node.count}</text>
-      ${labelSvg}
-    </g>`;
-  }).join("");
-
-  const head = NETWORK_PAGE
-    ? renderNetworkHead({
-        title: `${networkDirectionLabel()} · 核心合作网络`,
-        meta: `${data.papers.toLocaleString()} 篇论文 · ${data.authors.toLocaleString()} 位作者 · 展示发文量最高的 ${nodes.length} 人`,
-        expandable: false,
-        note: "连线 = 合著 ≥2 篇，粗细为合著数 · 点击学者查看署名机构与论文信息",
-      })
-    : renderNetworkHead({
-        title: `${networkDirectionLabel()} · 核心合作网络`,
-        meta: `${data.papers.toLocaleString()} 篇论文 · ${data.authors.toLocaleString()} 位作者 · 缩略图展示发文量最高的 ${nodes.length} 人`,
-        expandable: true,
-        note: "连线 = 合著 ≥2 篇 · 点击节点可在新页面定位该学者",
-      });
-  q("#network").innerHTML = `${head}
-    <svg class="lineage-chart${NETWORK_PAGE ? " lineage-chart-lg" : " lineage-chart-thumb"}" viewBox="0 0 ${size.width} ${size.height}" role="img" aria-label="${esc(networkDirectionLabel())}核心合作网络（力导向图）">
-      ${edgeSvg}${nodeSvg}
-    </svg>
-    <div class="lineage-legend">
-      <span><i class="lg-hub"></i>节点大小 = 该方向发文量</span>
-      <span><i class="lg-chord"></i>连线粗细 = 合著论文数（≥2）</span>
-      <span class="muted">${NETWORK_PAGE ? "点击任一学者查看其署名机构、角色与最近论文。" : "点击“放大查看”在新页面浏览完整网络。"}</span>
+  const { ranked } = buildCollaborationForest(direction);
+  if (!ranked.length) {
+    q("#network").innerHTML = '<p class="empty">该方向暂无可用的作者数据。</p>';
+    return;
+  }
+  q("#network").innerHTML = `${networkHead({
+    kicker: "作者与合作",
+    title: `${networkDirectionLabel()}：发文排行与合著树`,
+    meta: `${ranked.length.toLocaleString()} 位作者在该方向署名 ≥2 篇 · 排行取前 ${Math.min(RANK_LIMIT, ranked.length)} 位 · 合著树取前 ${Math.min(TREE_LIMITS.seeds, ranked.length)} 位`,
+    note: "点击作者名查看他的全部合作者列表（按合著次数排序）。节点数字为该方向内的署名论文数。",
+    actions: `<div class="network-head-actions">
+        <a class="ghost small" href="map.html${direction !== "__all__" ? `?direction=${encodeURIComponent(direction)}` : ""}" target="_blank" rel="noopener noreferrer">打开合作地图 ↗</a>
+        <span class="network-hint">地图在新页面打开，点击国家查看发文数</span>
+      </div>`,
+  })}
+    <div class="network-grid">
+      ${renderRankBarChart(direction)}
+      <section class="tree-panel" aria-labelledby="treeTitle">
+        <div class="tree-panel-head">
+          <div>
+            <h3 id="treeTitle">${esc(networkDirectionLabel())} · 合著节点树</h3>
+            <p class="tree-note">每棵树以一位高产作者为根：第一层是他的主要合作者，第二层是那些合作者的主要合作者，通常对应同一课题组。展开是逐层的，不会一次铺满。</p>
+          </div>
+          <div class="tree-panel-tools">
+            <button type="button" class="ghost small" data-tree-all="open">展开全部树</button>
+            <button type="button" class="ghost small" data-tree-all="close">全部收起</button>
+          </div>
+        </div>
+        ${renderForestTrees(direction)}
+      </section>
     </div>`;
 }
-// 作者中心的自我网络（星形力导向）。
-function renderEgoNetwork(author) {
-  const dir = state.network.direction;
-  const size = NETWORK_PAGE ? NETWORK_SIZES.ego : NETWORK_SIZES.thumb;
-  const entries = author.papers
-    .map(entry => ({ ...entry, paper: state.byPaper.get(entry.paper_id) }))
-    .filter(entry => entry.paper && (dir === "__all__" || entry.paper.direction_ids.includes(dir)));
-  const collaboratorCount = new Map();
-  entries.forEach(entry => {
-    (state.paperCoauthors.get(entry.paper_id) || []).forEach(co => {
-      if (co.key === author.key) return;
-      const record = collaboratorCount.get(co.key) || { name: co.name, count: 0, papers: [] };
+// 单学者的合作网络：列表形式，按合著次数从多到少排列，可展开合著论文。
+function collaboratorEntries(author, direction) {
+  const { byPaper } = getCoauthorIndex();
+  const entries = new Map();
+  for (const entry of author.papers) {
+    const paper = state.byPaper.get(entry.paper_id);
+    if (!paper || !inDirection(paper, direction)) continue;
+    entries.set(entry.paper_id, { entry, paper });
+  }
+  const collaborators = new Map();
+  for (const { entry, paper } of entries.values()) {
+    for (const co of byPaper.get(paper.id) || []) {
+      if (co === author.key) continue;
+      const record = collaborators.get(co) || { key: co, count: 0, papers: [] };
       record.count += 1;
-      record.name = co.name;
-      record.papers.push(entry);
-      collaboratorCount.set(co.key, record);
-    });
-  });
-  const collaborators = [...collaboratorCount.entries()].map(([key, value]) => ({ key, ...value }))
-    .sort((a, b) => b.count - a.count || b.name.localeCompare(a.name));
-  const shown = collaborators.slice(0, NETWORK_PAGE ? 24 : 16);
-  const authorPapers = entries.length;
-  const firstCount = entries.filter(e => e.position === 1).length;
-  const lastCount = entries.filter(e => e.position === e.paper_last).length;
-  const corrCount = entries.filter(e => e.corresponding).length;
-  const center = { id: author.key, name: author.name, r: NETWORK_PAGE ? 54 : 22, fx: 0, fy: 0 };
-  const maxCo = Math.max(...shown.map(co => co.count), 1);
-  const nodes = [center, ...shown.map(co => ({
-    id: co.key, name: co.name, count: co.count,
-    r: NETWORK_PAGE ? 12 + 20 * Math.pow(co.count / maxCo, 0.6) : 6 + 11 * Math.pow(co.count / maxCo, 0.6),
-    fx: 0, fy: 0,
-  }))];
-  const edges = shown.map(co => ({ a: author.key, b: co.key, w: co.count }));
-  forceLayout(nodes, edges, { width: size.width, height: size.height, pinnedId: author.key,
-    iterations: NETWORK_PAGE ? 420 : 240 });
-  const coNodes = nodes.slice(1);
-  const edgeSvg = coNodes.map(node => `<line class="net-spoke${node.count >= 2 ? " strong" : ""}" x1="${center.x.toFixed(1)}" y1="${center.y.toFixed(1)}" x2="${node.x.toFixed(1)}" y2="${node.y.toFixed(1)}" stroke-width="${Math.min(4.5, 0.9 + node.count * 0.8).toFixed(1)}"><title>${esc(node.name)}：合著 ${node.count} 篇</title></line>`).join("");
-  const coSvg = coNodes.map(node => {
-    const label = node.name.length > 14 ? `${node.name.slice(0, 13)}…` : node.name;
-    const shared = collaboratorCount.get(node.id);
-    const labelSvg = size.showLabels
-      ? `<text class="net-node-label" x="${node.x.toFixed(1)}" y="${(node.y + node.r + 15).toFixed(1)}" text-anchor="middle">${esc(label)}</text>`
-      : "";
-    return `<g class="net-co" data-author-key="${esc(node.id)}" style="cursor:pointer">
-      <title>${esc(node.name)}：合著 ${node.count} 篇（该方向）\n${sharedTooltip(shared.papers.slice(0, 6))}</title>
-      <circle cx="${node.x.toFixed(1)}" cy="${node.y.toFixed(1)}" r="${node.r.toFixed(1)}" class="net-co-circle"/>
-      <text class="net-hub-count" x="${node.x.toFixed(1)}" y="${(node.y + 4).toFixed(1)}" text-anchor="middle">${node.count}</text>
-      ${labelSvg}
-    </g>`;
-  }).join("");
-  const head = renderNetworkHead({
-    title: `${displayName(author)} · 合作网络`,
-    meta: `${networkDirectionLabel()}：${authorPapers} 篇论文 · 一作 ${firstCount} · 末位 ${lastCount} · 通讯标注 ${corrCount} · 合作作者 ${collaborators.length} 人`,
-    expandable: !NETWORK_PAGE,
-    note: "点击相邻节点切换中心；点击“放大查看”在新页面浏览",
-  });
-  q("#network").innerHTML = `${head}
-    <svg class="lineage-chart${NETWORK_PAGE ? " lineage-chart-lg" : " lineage-chart-thumb"}" viewBox="0 0 ${size.width} ${size.height}" role="img" aria-label="${esc(displayName(author))} 在${esc(networkDirectionLabel())}的合作网络">
-      ${edgeSvg}
-      <g class="net-center"><circle cx="${center.x.toFixed(1)}" cy="${center.y.toFixed(1)}" r="${center.r}" class="net-center-circle"/>
-        <text class="net-center-name" x="${center.x.toFixed(1)}" y="${(center.y - 2).toFixed(1)}" text-anchor="middle">${esc(author.name.length > 9 ? `${author.name.slice(0, 8)}…` : author.name)}</text>
-        <text class="net-center-sub" x="${center.x.toFixed(1)}" y="${(center.y + 18).toFixed(1)}" text-anchor="middle">${authorPapers} 篇</text></g>
-      ${coSvg}
-    </svg>
-    <div class="lineage-legend">
-      <span><i class="lg-hub"></i>合作者节点大小 = 合著论文数</span>
-      <span><i class="lg-chord"></i>连线粗细 = 合著论文数</span>
-      <span class="muted">悬停查看合著论文；点击合作者切换中心。</span>
-    </div>
-    <div class="network-back"><button type="button" class="ghost small" data-back-hubs>返回${esc(networkDirectionLabel())}核心网络</button>
-      <a class="ghost small" href="author.html?key=${encodeURIComponent(author.key)}">完整作者画像 →</a></div>`;
-  if (NETWORK_PAGE) renderScholarCard(author, entries, dir);
+      record.papers.push({ paper, position: entry.position, paperLast: entry.paper_last });
+      collaborators.set(co, record);
+    }
+  }
+  return { selfCount: entries.size, ownPapers: [...entries.values()], list: [...collaborators.values()] };
 }
-// 学者卡片：参考 SecFaculty 的学者资料卡（署名机构 / 角色 / 方向 / 最近论文）
-async function renderScholarCard(author, entries, dir) {
+function renderCollaboratorList(author) {
+  const direction = state.network.direction;
+  const { selfCount, ownPapers, list } = collaboratorEntries(author, direction);
+  list.sort((a, b) => b.count - a.count || authorTotal(b.key) - authorTotal(a.key) || authorName(a.key).localeCompare(authorName(b.key)));
+  const first = ownPapers.filter(item => item.entry.position === 1).length;
+  const last = ownPapers.filter(item => item.entry.position === item.entry.paper_last).length;
+  const corr = ownPapers.filter(item => item.entry.corresponding).length;
+  const withTwice = list.filter(item => item.count >= 2).length;
+  const max = list.length ? list[0].count : 1;
+  const head = networkHead({
+    kicker: "学者合作列表",
+    title: `${displayName(author)}`,
+    meta: `${networkDirectionLabel()}：${selfCount} 篇论文 · 一作 ${first} · 末位 ${last} · 通讯标注 ${corr} · 合作者 ${list.length} 人（其中合著 ≥2 篇 ${withTwice} 人）`,
+    note: `列表按与你合作次数从高到低排序；点击任一合作者切换到他的合作列表。`,
+    actions: `<div class="network-head-actions">
+        <button type="button" class="ghost small" data-back-hubs>← 返回总览</button>
+        <a class="ghost small" href="author.html?key=${encodeURIComponent(author.key)}">完整作者画像 →</a>
+      </div>`,
+  });
+  const totalPages = Math.max(1, Math.ceil(list.length / COLLAB_PAGE_SIZE));
+  const curPage = Math.min(Math.max(1, state.network.collabPage || 1), totalPages);
+  state.network.collabPage = curPage;
+  const startIndex = (curPage - 1) * COLLAB_PAGE_SIZE;
+  const pageItems = list.slice(startIndex, startIndex + COLLAB_PAGE_SIZE);
+  const rows = pageItems.map((item, i) => {
+    const globalRank = startIndex + i + 1;
+    const width = Math.max(2, (item.count / max) * 100);
+    const papers = [...item.papers]
+      .sort((a, b) => b.paper.year - a.paper.year)
+      .slice(0, 8)
+      .map(({ paper }) => `<li data-paper-detail="${esc(paper.id)}"><span class="cl-year">${paper.year}</span><span class="cl-conf">${esc(paper.conference)}</span><span class="cl-title">${esc(paper.title)}</span></li>`)
+      .join("");
+    return `<li class="collab-item">
+        <details class="collab-details">
+          <summary class="collab-summary">
+            <span class="collab-rank">${globalRank}</span>
+            <span class="collab-name">${esc(authorName(item.key))}</span>
+            <span class="collab-track"><i style="width:${width.toFixed(1)}%"></i></span>
+            <span class="collab-count">${item.count} 篇</span>
+            <span class="collab-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="collab-body">
+            <p class="collab-note">合著 ${item.count} 篇${item.count >= 2 ? "（多次合作）" : ""} · 该作者全部 ${authorTotal(item.key)} 篇</p>
+            <ol class="collab-papers">${papers}</ol>
+            <div class="collab-actions">
+              <button type="button" class="ghost small" data-author-jump="${esc(item.key)}">查看他的合作列表 →</button>
+              <a class="ghost small" href="author.html?key=${encodeURIComponent(item.key)}">作者画像</a>
+            </div>
+          </div>
+        </details>
+      </li>`;
+  }).join("");
+  const pageNumbers = (() => {
+    const parts = [];
+    const windowSize = 5;
+    let from = Math.max(1, curPage - Math.floor(windowSize / 2));
+    let to = Math.min(totalPages, from + windowSize - 1);
+    from = Math.max(1, to - windowSize + 1);
+    if (from > 1) parts.push(`<button type="button" class="collab-page-btn" data-collab-page="1">1</button>${curPage - windowSize > 1 ? '<span class="collab-page-ellipsis">…</span>' : ""}`);
+    for (let p = from; p <= to; p += 1) {
+      parts.push(`<button type="button" class="collab-page-btn${p === curPage ? " active" : ""}" data-collab-page="${p}"${p === curPage ? ' aria-current="page"' : ""}>${p}</button>`);
+    }
+    if (to < totalPages) parts.push(`${totalPages - curPage > windowSize ? '<span class="collab-page-ellipsis">…</span>' : ""}<button type="button" class="collab-page-btn" data-collab-page="${totalPages}">${totalPages}</button>`);
+    return parts.join("");
+  })();
+  const pager = totalPages > 1
+    ? `<nav class="collab-pagination" aria-label="合作者分页">
+        <button type="button" class="ghost small" data-collab-page="${curPage - 1}"${curPage <= 1 ? " disabled" : ""}>‹ 上一页</button>
+        <span class="collab-pager-pages">${pageNumbers}</span>
+        <button type="button" class="ghost small" data-collab-page="${curPage + 1}"${curPage >= totalPages ? " disabled" : ""}>下一页 ›</button>
+      </nav>`
+    : "";
+  const ownList = ownPapers
+    .sort((a, b) => b.paper.year - a.paper.year)
+    .slice(0, 12)
+    .map(({ entry, paper }) => `<li data-paper-detail="${esc(paper.id)}"><span class="cl-year">${paper.year}</span><span class="cl-conf">${esc(paper.conference)}</span><span class="cl-title">${esc(paper.title)}</span>${entry.position === 1 ? '<span class="badge role-first">一作</span>' : entry.position === entry.paper_last ? '<span class="badge role-last">末位</span>' : ""}</li>`)
+    .join("");
+  q("#network").innerHTML = `${head}
+    <div class="collab-layout">
+      <section class="collab-panel" aria-labelledby="collabTitle">
+        <div class="collab-panel-head">
+          <h3 id="collabTitle">合作者（按合著次数）</h3>
+          <span class="collab-hint">${list.length} 人 · 每页 ${COLLAB_PAGE_SIZE} 人 · 点击展开合著论文</span>
+        </div>
+        ${list.length ? `<ol class="collab-list">${rows}</ol>${pager}` : '<p class="empty">该方向下没有其他合作者。</p>'}
+      </section>
+      <aside class="collab-side">
+        <h3>其论文（最近 ${Math.min(12, selfCount)} 篇）</h3>
+        <ol class="collab-papers side-papers">${ownList || '<li class="muted">暂无记录</li>'}</ol>
+      </aside>
+    </div>`;
+  if (NETWORK_PAGE) renderScholarCard(author, ownPapers, direction);
+}
+// 学者资料卡：方向内论文数、角色计数、署名机构、方向分布与最近论文。
+async function renderScholarCard(author, ownPapers, direction) {
   const slot = q("#scholarCard");
   if (!slot) return;
-  const insts = (await loadAuthorInstitutions()).get(author.key) || [];
-  const dirCounts = new Map();
-  entries.forEach(e => e.paper.direction_ids.forEach(id => {
-    if (id !== "unclassified") dirCounts.set(id, (dirCounts.get(id) || 0) + 1);
+  const institutions = (await loadAuthorInstitutions()).get(author.key) || [];
+  const directionCounts = new Map();
+  ownPapers.forEach(({ paper }) => paper.direction_ids.forEach(id => {
+    if (id !== "unclassified") directionCounts.set(id, (directionCounts.get(id) || 0) + 1);
   }));
-  const first = entries.filter(e => e.position === 1).length;
-  const last = entries.filter(e => e.position === e.paper_last).length;
-  const corr = entries.filter(e => e.corresponding).length;
-  const recent = [...entries].sort((a, b) => b.paper.year - a.paper.year).slice(0, 5);
-  const instRows = insts.length
-    ? insts.map(([name, code, count]) => `<li><span>${esc(name)}${code ? `（${esc(countryLabel(code))}）` : ""}</span><b>${count} 篇</b></li>`).join("")
+  const first = ownPapers.filter(item => item.entry.position === 1).length;
+  const last = ownPapers.filter(item => item.entry.position === item.entry.paper_last).length;
+  const corr = ownPapers.filter(item => item.entry.corresponding).length;
+  const recent = [...ownPapers].sort((a, b) => b.paper.year - a.paper.year).slice(0, 5);
+  const instRows = institutions.length
+    ? institutions.map(([name, code, count]) => `<li><span>${esc(name)}${code ? `（${esc(countryLabel(code))}）` : ""}</span><b>${count} 篇</b></li>`).join("")
     : '<li class="muted">署名机构明细暂缺</li>';
   slot.hidden = false;
   slot.innerHTML = `<div class="scholar-card">
@@ -1152,37 +1365,36 @@ async function renderScholarCard(author, entries, dir) {
         <p class="scholar-id">${author.key.startsWith("A") ? "OpenAlex 作者 ID" : "规范化姓名（无 OpenAlex ID）"} · ${esc(author.key.replace(/^[AN]:/, "").slice(0, 12))}</p>
       </div>
       <div class="scholar-stats">
-        <div><strong>${entries.length}</strong><span>${esc(networkDirectionLabel())}论文</span></div>
+        <div><strong>${ownPapers.length}</strong><span>${esc(networkDirectionLabel())}论文</span></div>
         <div><strong>${author.paper_count}</strong><span>全部论文</span></div>
         <div><strong>${first}</strong><span>一作</span></div>
         <div><strong>${last}</strong><span>末位作者</span></div>
         <div><strong>${corr}</strong><span>通讯标注</span></div>
       </div>
       <section class="scholar-section"><h3>署名机构</h3><ul class="scholar-institutions">${instRows}</ul></section>
-      <section class="scholar-section"><h3>方向分布</h3><div class="direction-chips">${[...dirCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) =>
-        `<a class="chip" href="direction.html?id=${esc(id)}">${esc(directionName(id))}<small>${n} 篇</small></a>`).join("") || '<span class="muted">暂无方向标签</span>'}</div></section>
-      <section class="scholar-section"><h3>最近论文</h3><ol class="scholar-papers">${recent.map(e => `
-        <li data-paper-detail="${esc(e.paper.id)}" style="cursor:pointer">
-          <div class="paper-card-top"><span class="badge year">${e.paper.year}</span>${conferenceBadge(e.paper)}${e.position === 1 ? '<span class="badge role-first">一作</span>' : e.position === e.paper_last ? '<span class="badge role-last">末位</span>' : ""}</div>
-          <p class="scholar-paper-title">${esc(e.paper.title)}</p>
+      <section class="scholar-section"><h3>方向分布</h3><div class="direction-chips">${[...directionCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, count]) =>
+        `<a class="chip" href="direction.html?id=${esc(id)}">${esc(directionName(id))}<small>${count} 篇</small></a>`).join("") || '<span class="muted">暂无方向标签</span>'}</div></section>
+      <section class="scholar-section"><h3>最近论文</h3><ol class="scholar-papers">${recent.map(({ entry, paper }) => `
+        <li data-paper-detail="${esc(paper.id)}" style="cursor:pointer">
+          <div class="paper-card-top"><span class="badge year">${paper.year}</span>${conferenceBadge(paper)}${entry.position === 1 ? '<span class="badge role-first">一作</span>' : entry.position === entry.paper_last ? '<span class="badge role-last">末位</span>' : ""}</div>
+          <p class="scholar-paper-title">${esc(paper.title)}</p>
         </li>`).join("")}</ol></section>
       <a class="primary-button scholar-more" href="author.html?key=${encodeURIComponent(author.key)}">查看完整作者画像 →</a>
-
     </div>`;
-  const root = q("#network");
-  if (root && NETWORK_PAGE) root.classList.add("has-scholar-card");
 }
-/* ── 合作地图 ── */
-/* ── 合作地图 ── */
+
+/* ── 合作地图页（map.html）：点选国家查看发文数 ── */
 function loadGeoData() {
   if (state.network.countries && state.network.geo) return Promise.resolve();
   if (!state.network.geoLoading) {
     state.network.geoLoading = Promise.all([
       loadJSON("data/countries.json.gz"),
       loadJSON("data/geo-collaboration.json.gz"),
-    ]).then(([countries, geo]) => {
+      loadJSON("data/country-stats.json.gz"),
+    ]).then(([countries, geo, stats]) => {
       state.network.countries = countries;
       state.network.geo = geo;
+      state.network.countryStats = stats;
     }).catch(error => {
       state.network.geoLoading = null;
       throw error;
@@ -1190,102 +1402,220 @@ function loadGeoData() {
   }
   return state.network.geoLoading;
 }
-const fillColor = (count, max) => {
-  if (!count) return "#f1f3f1";
-  const t = Math.log(count) / Math.log(Math.max(2, max));
+// 对数色阶：0 篇用底色，其余按 log(count)/log(max) 映射到深绿。
+const mapFill = (count, max) => {
+  if (!count) return "#eceae4";
+  const t = Math.min(1, Math.log(count) / Math.log(Math.max(2, max)));
   const mix = (a, b) => Math.round(a + (b - a) * t);
-  return `rgb(${mix(236, 15)}, ${mix(242, 62)}, ${mix(248, 105)})`;
+  return `rgb(${mix(238, 42)}, ${mix(242, 92)}, ${mix(236, 78)})`;
 };
-const REGION_TITLES = { NA: "North America · internal network",
-  EA: "East Asia · internal network", EU: "Europe · internal network" };
+const MAP_LEGEND_STEPS = [1, 5, 25, 100, 500];
 function instHref(name) {
   return `institution.html?id=${encodeURIComponent(name)}`;
 }
-function renderMapNetwork() {
-  q("#authorPanel").hidden = true;
-  q("#genealogyEmpty").hidden = true;
+function countryStatsFor(direction) {
+  const payload = state.network.countryStats;
+  if (!payload) return { papers: 0, countries: [] };
+  return payload.directions[direction] || payload.directions.__all__ || { papers: 0, countries: [] };
+}
+// 国家名统一走站内的 countryLabel（含中国大陆/香港/澳门/台湾的写法），
+// 轮廓数据里的英文名只作兜底，避免同一份列表里中英文混排。
+function countryNameOf(iso2) {
+  const label = countryLabel(iso2);
+  if (label && label !== iso2) return label;
+  const found = (state.network.countries?.countries || []).find(country => country.iso2 === iso2);
+  return found?.name || iso2;
+}
+// 合作机构 Top：按机构参与的边（跨国 + 区域内部）加权求和，衡量机构合作强度。
+function topInstitutionPartners(geo) {
+  const strength = new Map();
+  const edgeCount = new Map();
+  const crossCount = new Map();
+  const allEdges = [...(geo.cross_edges || [])];
+  allEdges.forEach(([i, j, w]) => {
+    strength.set(i, (strength.get(i) || 0) + w);
+    strength.set(j, (strength.get(j) || 0) + w);
+    edgeCount.set(i, (edgeCount.get(i) || 0) + 1);
+    edgeCount.set(j, (edgeCount.get(j) || 0) + 1);
+    crossCount.set(i, (crossCount.get(i) || 0) + 1);
+    crossCount.set(j, (crossCount.get(j) || 0) + 1);
+  });
+  Object.values(geo.region_edges || {}).flat().forEach(([i, j, w]) => {
+    strength.set(i, (strength.get(i) || 0) + w);
+    strength.set(j, (strength.get(j) || 0) + w);
+    edgeCount.set(i, (edgeCount.get(i) || 0) + 1);
+    edgeCount.set(j, (edgeCount.get(j) || 0) + 1);
+  });
+  return [...strength.entries()]
+    .map(([idx, s]) => {
+      const inst = geo.institutions[idx];
+      if (!inst) return null;
+      return { inst, idx, strength: s, edges: edgeCount.get(idx) || 0, cross: crossCount.get(idx) || 0 };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.strength - a.strength || b.inst.papers - a.inst.papers)
+    .slice(0, 10);
+}
+// 地图 SVG：国家底色 + 机构间连线 + 机构点位。
+function buildMapSvg(geo, countries, selected = null) {
+  const fill = geo.country_fill || {};
+  const fillMax = Math.max(1, ...Object.values(fill));
+  const countryPaths = countries.map(country => {
+    const count = fill[country.iso2] || 0;
+    const isSelected = selected === country.iso2;
+    return `<path class="map-country${count ? " has-data" : ""}${isSelected ? " is-selected" : ""}"
+        d="${country.d}" fill="${mapFill(count, fillMax)}" data-country="${esc(country.iso2)}"
+        tabindex="${count ? 0 : -1}" role="${count ? "button" : "img"}"
+        aria-label="${esc(countryNameOf(country.iso2))}"><title>${esc(countryNameOf(country.iso2))}${count ? ` · ${count.toLocaleString()} 篇合作论文` : ""}</title></path>`;
+  }).join("");
+  const institutions = geo.institutions || [];
+  const maxPapers = Math.max(1, ...institutions.map(i => i.papers));
+  const renderEdge = ([i, j, w], scope) => {
+    const a = institutions[i], b = institutions[j];
+    if (!a || !b) return "";
+    return `<line class="map-partner-line" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+        stroke-width="${Math.min(4, 0.5 + w * 0.18).toFixed(1)}"><title>${esc(a.name)} × ${esc(b.name)}：合著 ${w} 篇（${scope}）</title></line>`;
+  };
+  const crossLines = (geo.cross_edges || []).map(e => renderEdge(e, "跨国")).join("");
+  const regionLines = Object.entries(geo.region_edges || {}).flatMap(([region, edges]) =>
+    edges.map(e => renderEdge(e, region === "NA" ? "北美内部" : region === "EA" ? "东亚内部" : "欧洲内部"))).join("");
+  const dots = institutions.map(inst => {
+    const r = 1.6 + 3.7 * Math.pow(inst.papers / maxPapers, 0.5);
+    const color = inst.yellow ? "#f0b429" : "#7a3b1e";
+    const stroke = inst.yellow ? "#8a641f" : "#5e2d13";
+    const loc = inst.city ? ` · ${esc(inst.city)}` : "";
+    return `<circle class="map-inst" cx="${inst.x}" cy="${inst.y}" r="${r.toFixed(1)}"
+        fill="${color}" stroke="${stroke}" stroke-width="0.5"
+        data-inst="${esc(inst.name)}" data-cc="${esc(inst.cc)}" style="cursor:pointer">
+        <title>${esc(inst.name)}（${esc(countryNameOf(inst.cc))}${loc}） · 发文 ${inst.papers} 篇 · 覆盖 ${inst.years} 个年份${inst.yellow ? " · 长期持续产出" : ""} · 点击查看机构画像</title></circle>`;
+  }).join("");
+  return { countryPaths, edges: crossLines + regionLines, dots };
+}
+// 某国家的机构合作详情：机构列表 + 跨国/跨机构合作。
+function renderCountryDetail(geo, cc) {
+  const name = countryNameOf(cc);
+  const insts = geo.institutions.map((inst, idx) => ({ inst, idx })).filter(x => x.inst.cc === cc);
+  if (!insts.length) {
+    return `<div class="map-detail-empty">
+        <p class="map-detail-kicker">${esc(name)}</p>
+        <h3>当前方向没有该国的机构节点</h3>
+        <p>可切换到「全部方向」查看。</p>
+      </div>`;
+  }
+  const instByIdx = new Map(insts.map(x => [x.idx, x.inst]));
+  let crossPairs = 0, internalPairs = 0;
+  (geo.cross_edges || []).forEach(([i, j]) => { if (instByIdx.has(i) || instByIdx.has(j)) crossPairs += 1; });
+  Object.values(geo.region_edges || {}).flat().forEach(([i, j]) => { if (instByIdx.has(i) || instByIdx.has(j)) internalPairs += 1; });
+  const totalPapers = insts.reduce((sum, x) => sum + x.inst.papers, 0);
+  const instList = [...insts].sort((a, b) => b.inst.papers - a.inst.papers).slice(0, 12).map(({ inst }) =>
+    `<li><a href="${instHref(inst.name)}">${esc(inst.name)}</a><b>${inst.papers} 篇 · ${inst.years} 年</b></li>`).join("");
+  return `<div class="map-detail-head">
+      <p class="map-detail-kicker">国家/地区</p>
+      <h3>${esc(name)}<span class="map-detail-code">${esc(cc)}</span></h3>
+      <p class="map-detail-note">${esc(networkDirectionLabel())}</p>
+    </div>
+    <dl class="map-detail-stats">
+      <div><dt>机构数</dt><dd>${insts.length.toLocaleString()}</dd></div>
+      <div><dt>发文合计</dt><dd>${totalPapers.toLocaleString()}</dd></div>
+      <div><dt>跨国合作</dt><dd>${crossPairs.toLocaleString()}</dd></div>
+      <div><dt>跨机构合作</dt><dd>${(crossPairs + internalPairs).toLocaleString()}</dd></div>
+    </dl>
+    <section class="map-detail-block"><h4>该国机构（按发文量）</h4>
+      <ul class="cd-insts">${instList || '<li class="muted">暂无机构明细</li>'}</ul>
+    </section>`;
+}
+function renderMapPage() {
+  const hint = q("#genealogyHint");
   if (!state.network.countries) {
-    q("#genealogyHint").textContent = "合作地图数据加载中…";
-    loadGeoData().then(renderMapNetwork).catch(error => {
+    if (hint) hint.textContent = "加载合作地图数据中…";
+    loadGeoData().then(renderMapPage).catch(error => {
       console.error("Geo data load failed", error);
-      q("#genealogyHint").textContent = "合作地图数据加载失败。";
+      if (hint) hint.textContent = "合作地图数据加载失败。";
     });
     return;
   }
-  q("#genealogyHint").textContent = "合作地图 · 国家底色 = 涉及该国的合作论文数（对数色阶）· 机构点位优先使用 ROR 公开坐标";
-  const dir = state.network.direction;
-  const geo = state.network.geo.directions[dir] || { institutions: [], cross_edges: [], region_edges: {}, country_fill: {}, top_pairs: [], papers: 0 };
-  const mapMeta = state.network.countries.meta;
+  const direction = state.network.direction;
+  const geo = state.network.geo.directions[direction]
+    || { institutions: [], cross_edges: [], region_edges: {}, country_fill: {}, top_pairs: [], papers: 0, institutions_total: 0 };
   const countries = state.network.countries.countries;
-  const fill = geo.country_fill, fillMax = Math.max(1, ...Object.values(fill));
-  const countryPaths = countries.map(country => {
-    const count = fill[country.iso2] || 0;
-    return `<path d="${country.d}" fill="${fillColor(count, fillMax)}" stroke="#c9d3cc" stroke-width="0.4"><title>${esc(country.name)}${count ? ` · ${count} 篇合作论文` : ""}</title></path>`;
-  }).join("");
-  const institutions = geo.institutions;
-  const cross = geo.cross_edges.map(([i, j, w]) => {
-    const a = institutions[i], b = institutions[j];
-    if (!a || !b) return "";
-    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="net-geo-edge" stroke-width="${Math.min(4.5, 0.8 + w * 0.4).toFixed(1)}"><title>${esc(a.name)} × ${esc(b.name)}：合著 ${w} 篇</title></line>`;
-  }).join("");
-  const dots = institutions.map(inst => {
-    const color = inst.yellow ? "#f0b429" : "#7a3b1e";
-    const stroke = inst.yellow ? "#8a641f" : "#5e2d13";
-    const r = inst.pos === "ror" ? 3 : 2.4;
-    const loc = inst.city ? ` · ${esc(inst.city)}` : "";
-    return `<circle cx="${inst.x}" cy="${inst.y}" r="${r}" fill="${color}" stroke="${stroke}" stroke-width="0.5" data-inst="${esc(inst.name)}" style="cursor:pointer"><title>${esc(inst.name)}（${esc(countryLabel(inst.cc))}${loc}）· ${inst.papers} 篇 · ${inst.years} 个年份${inst.yellow ? " · 长期持续产出" : ""} · 点击机构画像</title></circle>`;
-  }).join("");
-  q("#network").innerHTML = `<div class="lineage-head">
-      <div class="lineage-author-summary"><strong>${esc(networkDirectionLabel())} · 跨机构合作地图</strong>
-        <span>${geo.papers.toLocaleString()} 篇论文 · 涉及 ${geo.institutions_total.toLocaleString()} 家机构 · 绘制 ${institutions.length} 家（合作强度 Top）</span></div>
-      <span class="trend-note">线宽 = 合著论文数 · 黄点 = 长期持续产出（≥10 个年份）</span>
-    </div>
-    <svg class="lineage-chart net-map" viewBox="0 0 ${mapMeta.width} ${mapMeta.height}" role="img" aria-label="${esc(networkDirectionLabel())}跨机构合作地图">${countryPaths}${cross}${dots}</svg>
-    <div class="map-insets">${Object.keys(REGION_TITLES).map(key => drawGeoInset(key, geo, institutions)).join("")}</div>
-    <div class="lineage-legend">
-      <span class="net-scale"><i class="net-scale-bar"></i>国家底色 · 合作论文数（对数）</span>
-      <span><i class="lg-edge"></i>直线 = 跨国机构合作（合著 ≥2 篇）</span>
-      <span><i class="lg-dot"></i>圆点 = 机构位置（ROR 坐标优先，其余为国家内示意）</span>
-      <span><i class="lg-yellow"></i>黄点 = 长期持续产出机构</span>
+  const selected = state.network.mapCountry || null;
+  if (hint) {
+    hint.textContent = `合作地图 · ${networkDirectionLabel()} · ${(geo.papers || 0).toLocaleString()} 篇论文 · ${geo.institutions.length.toLocaleString()} 家机构节点 · 连线 = 机构间合著`;
+  }
+  const { countryPaths, edges, dots } = buildMapSvg(geo, countries, selected);
+  const top = topInstitutionPartners(geo);
+  const maxStrength = top.length ? top[0].strength : 1;
+  const ranking = `<ol class="map-rank-list">${top.map((item, index) => `
+      <li class="map-rank">
+        <button type="button" data-inst="${esc(item.inst.name)}">
+          <span class="map-rank-index">${index + 1}</span>
+          <span class="map-rank-name">${esc(item.inst.name)}</span>
+          <span class="map-rank-track"><i style="width:${Math.max(2, (item.strength / maxStrength) * 100).toFixed(1)}%"></i></span>
+          <span class="map-rank-count">${item.edges}</span>
+        </button>
+      </li>`).join("")}</ol>`;
+  const detail = selected
+    ? renderCountryDetail(geo, selected)
+    : `<div class="map-detail-empty">
+        <p class="map-detail-kicker">尚未选择国家</p>
+        <h3>点击地图上的任意国家</h3>
+        <p>查看该国机构发文量与跨国、跨机构合作关系；也可悬停地图节点查看机构发文量，点击节点进入机构画像。</p>
+      </div>`;
+  q("#network").innerHTML = `<div class="map-layout">
+      <div class="map-main map-main-wide">
+        <div class="map-toolbar">
+          <span class="map-toolbar-note">连线 = 机构间合著（≥2 篇）· 黄点 = 长期持续产出机构 · 悬停节点查看发文量</span>
+        </div>
+        <div class="map-canvas" id="mapCanvas">
+          <svg class="map-world" viewBox="0 0 ${state.network.countries.meta.width} ${state.network.countries.meta.height}"
+              role="img" aria-label="${esc(networkDirectionLabel())}机构合作网络地图">${countryPaths}${edges}${dots}</svg>
+        </div>
+        <p class="map-footnote">机构点位优先使用 ROR 公开坐标，缺失时采用国家范围内的示意位置。当前方向共 ${geo.institutions.length.toLocaleString()} 家机构节点、${geo.cross_edges.length.toLocaleString()} 条跨国合作边。</p>
+      </div>
+      <div class="map-side">
+        <div class="map-detail" id="mapDetail">${detail}</div>
+        <div class="map-rank">
+          <h3>合作机构 Top ${top.length}</h3>
+          ${ranking}
+        </div>
+      </div>
     </div>`;
-  const panel = q("#authorPanel");
-  const maxW = Math.max(1, ...(geo.top_pairs || []).map(p => p.w));
-  panel.innerHTML = `<h3>Top ${geo.top_pairs.length} 机构对</h3><p class="panel-sub">${esc(networkDirectionLabel())} · 合著论文数</p>
-    <ol class="pair-list">${geo.top_pairs.map((pair, index) => `<li>
-      <span class="pair-rank">${index + 1}</span>
-      <span class="pair-names"><a href="${instHref(pair.a)}">${esc(pair.a)}</a><small>×</small><a href="${instHref(pair.b)}">${esc(pair.b)}</a></span>
-      <span class="pair-bar-track"><i style="width:${Math.max(6, pair.w / maxW * 100).toFixed(0)}%"></i></span>
-      <b>${pair.w}</b></li>`).join("") || '<li class="muted">当前方向无跨国合作对。</li>'}</ol>
-    <p class="panel-sub">色阶范围 ${Math.min(...Object.values(fill) || [0])} – ${fillMax} 篇（对数）</p>`;
-  panel.hidden = false;
+  bindMapEvents();
 }
-function drawGeoInset(regionKey, geo, institutions) {
-  const members = institutions.map((inst, index) => ({ ...inst, index }))
-    .filter(inst => inst.region === { NA: "North America", EA: "East Asia", EU: "Europe" }[regionKey]
-      || geo.region_edges[regionKey].some(([i, j]) => i === inst.index || j === inst.index));
-  const used = new Set(geo.region_edges[regionKey].flatMap(([i, j]) => [i, j]));
-  const nodes = institutions.map((inst, index) => ({ ...inst, index })).filter(inst => used.has(inst.index));
-  const points = nodes.length ? nodes : members;
-  if (!points.length) return `<figure class="map-inset"><figcaption>${REGION_TITLES[regionKey]}</figcaption><div class="map-inset-empty">该方向无内部合作对</div></figure>`;
-  const xs = points.map(p => p.x), ys = points.map(p => p.y);
-  const pad = 4;
-  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
-  const x1 = Math.max(...xs) + pad, y1 = Math.max(...ys) + pad;
-  const width = Math.max(6, x1 - x0), height = Math.max(6, y1 - y0);
-  const countries = state.network.countries.countries
-    .filter(country => country.bbox[2] >= x0 && country.bbox[0] <= x1 && country.bbox[3] >= y0 && country.bbox[1] <= y1);
-  const fill = geo.country_fill, fillMax = Math.max(1, ...Object.values(fill));
-  const paths = countries.map(country =>
-    `<path d="${country.d}" fill="${fillColor(fill[country.iso2] || 0, fillMax)}" stroke="#c9d3cc" stroke-width="0.4"><title>${esc(country.name)}</title></path>`).join("");
-  const edges = geo.region_edges[regionKey].map(([i, j, w]) => {
-    const a = institutions[i], b = institutions[j];
-    return a && b ? `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="net-geo-edge" stroke-width="${Math.min(2.4, 0.5 + w * 0.15).toFixed(1)}"><title>${esc(a.name)} × ${esc(b.name)}：合著 ${w} 篇</title></line>` : "";
-  }).join("");
-  const dots = nodes.map(inst => `<circle cx="${inst.x}" cy="${inst.y}" r="${Math.min(2.8, 1.3 + inst.papers * 0.045).toFixed(1)}" fill="${inst.yellow ? "#f0b429" : "#7a3b1e"}" stroke="#5e2d13" stroke-width="0.4"><title>${esc(inst.name)} · ${inst.papers} 篇${inst.yellow ? " · 长期持续产出" : ""}</title></circle>`).join("");
-  return `<figure class="map-inset"><figcaption>${REGION_TITLES[regionKey]}</figcaption>
-    <svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${width.toFixed(1)} ${height.toFixed(1)}" class="map-inset-svg" role="img" aria-label="${esc(REGION_TITLES[regionKey])}">${paths}${edges}${dots}</svg></figure>`;
+function bindMapEvents() {
+  const canvas = q("#mapCanvas");
+  const root = q("#network");
+  const select = code => {
+    state.network.mapCountry = state.network.mapCountry === code ? null : code;
+    const params = new URLSearchParams(location.search);
+    if (state.network.mapCountry) params.set("country", state.network.mapCountry);
+    else params.delete("country");
+    history.replaceState(null, "", `map.html${params.size ? `?${params}` : ""}`);
+    renderMapPage();
+  };
+  canvas.onclick = event => {
+    const inst = event.target.closest("[data-inst]");
+    if (inst) { location.href = instHref(inst.dataset.inst); return; }
+    const target = event.target.closest("[data-country]");
+    if (target) select(target.dataset.country);
+  };
+  canvas.onkeydown = event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const inst = event.target.closest("[data-inst]");
+    if (inst) { location.href = instHref(inst.dataset.inst); return; }
+    const target = event.target.closest("[data-country]");
+    if (!target) return;
+    event.preventDefault();
+    select(target.dataset.country);
+  };
+  root.querySelector(".map-rank").onclick = event => {
+    const inst = event.target.closest("[data-inst]");
+    if (inst) { location.href = instHref(inst.dataset.inst); return; }
+    const target = event.target.closest("[data-country]");
+    if (target) select(target.dataset.country);
+  };
 }
-
+/* ── 作者画像页 ── */
 /* ── 作者画像页 ── */
 async function initAuthorPage() {
   const key = new URLSearchParams(location.search).get("key") || "";
@@ -1589,30 +1919,41 @@ function reset() {
   syncInputs();
   render();
 }
-function renderSourceContent() {
+async function renderSourceContent() {
   const meta = state.data.meta;
+  let authorCount = null;
+  let institutionCount = null;
+  try {
+    const [authors, institutions] = await Promise.all([
+      loadJSON("data/authors.json.gz"),
+      loadJSON("data/institutions.json.gz"),
+    ]);
+    authorCount = authors.meta?.authors;
+    institutionCount = institutions.institutions?.length;
+  } catch (_) { /* 数字缺失时退回描述性文案 */ }
+  const authorLine = authorCount ? `${authorCount.toLocaleString()} 位作者` : "作者";
+  const instLine = institutionCount ? `${institutionCount.toLocaleString()} 家机构` : "机构";
   q("#sourceContent").innerHTML = `
     <article class="source-item"><h2>论文范围</h2>
-      <p>收录 IEEE S&amp;P、ACM CCS、USENIX Security 和 NDSS 的 ${meta.paper_years[0]}–${meta.paper_years.at(-1)} 年论文。2026 年为阶段性快照。</p></article>
+      <p>收录 IEEE S&amp;P、ACM CCS、USENIX Security 和 NDSS 的 ${meta.paper_years[0]}–${meta.paper_years.at(-1)} 年论文，共 ${meta.papers.toLocaleString()} 篇。2026 年为阶段性快照，各会议收录进度不同。</p></article>
     <article class="source-item"><h2>数据规模</h2>
-      <p>${meta.papers.toLocaleString()} 篇论文，${meta.direction_count} 个研究方向，${meta.awarded_papers.toLocaleString()} 篇获奖论文。方向按标题和摘要分类，部分由模型辅助归类。</p></article>
+      <p>${meta.papers.toLocaleString()} 篇论文，${meta.direction_count} 个研究方向（归入 ${meta.direction_group_count} 个方向组），${meta.awarded_papers.toLocaleString()} 篇获奖论文（排除 Honorable Mention）。方向按标题与摘要分类，部分由模型辅助归类。</p></article>
     <article class="source-item"><h2>摘要覆盖</h2>
-      <p>摘要按公开来源补充或订正（Top4 安全知识库、会议官网、OpenAlex、Semantic Scholar、arXiv 等）；论文详情页显示已记录的来源和可用的出处链接。仍未收录原文摘要的论文按原口径标注。</p></article>
+      <p>${(meta.papers_with_abstract_original ?? 0).toLocaleString()} 篇收录原文摘要；其余按标题推断并单独标注。摘要按公开来源补充或订正（Top4 安全知识库、会议官网、Crossref、OpenAlex、Semantic Scholar、arXiv 等），来源与出处见论文详情页。</p></article>
+    <article class="source-item"><h2>外链覆盖</h2>
+      <p>${meta.papers_with_official_url.toLocaleString()} 篇附论文官方页（按出版方 Crossref primary URL 补充），${meta.papers_with_doi.toLocaleString()} 篇附 DOI，其中 ${(meta.papers_with_doi_preprint ?? 0).toLocaleString()} 篇为 arXiv 预印本 DOI。USENIX Security 会议本身不注册 DOI，未命中论文标注 verified_no_doi。论文详情另提供 DBLP 和 Google Scholar 检索入口。</p></article>
     <article class="source-item"><h2>论文概览图</h2>
       <p>${(meta.papers_with_overview ?? 0).toLocaleString()} 篇论文收录概览图，其中 ${(meta.papers_with_reviewed_overview ?? 0).toLocaleString()} 篇已通过独立复审。图像与复审状态可在论文详情中查看。</p></article>
-    <article class="source-item"><h2>外链覆盖</h2>
-      <p>${meta.papers_with_official_url.toLocaleString()} 篇附论文官方页，${meta.papers_with_doi.toLocaleString()} 篇附 DOI。论文详情另提供 DBLP 和 Google Scholar 检索入口。</p></article>
     <article class="source-item"><h2>作者与机构</h2>
-      <p>作者按 OpenAlex ID 或姓名聚合，机构按 ROR ID 或规范名聚合。单位为论文署名单位，同名作者可能需要进一步核对。</p></article>
+      <p>${authorLine}按 OpenAlex ID 或规范化姓名聚合，${instLine}按 ROR ID 或清洗后的规范名聚合。单位为论文署名单位，不一定是作者当前任职单位；同名作者可能需进一步核对。</p></article>
     <p class="source-date">数据快照 ${esc(meta.source_snapshot)} · 整理 ${esc(meta.generated_at)}</p>`;
 }
 
 /* ── 谱系页事件 ── */
-function initNetworkPageCommon({ mapView = false } = {}) {
-  Promise.all([loadAuthorCatalog(), loadCollaboration(), loadAuthorInstitutions()]).then(([catalog]) => {
+function initNetworkPageCommon() {
+  Promise.all([loadAuthorCatalog(), loadAuthorInstitutions()]).then(([catalog]) => {
     const hint = q("#genealogyHint");
     if (hint) hint.textContent = `作者目录 ${catalog.length.toLocaleString()} 条 · 点选方向或搜索作者`;
-    renderNetworkDirectionChips();
     const params = new URLSearchParams(location.search);
     const dir = params.get("direction");
     if (dir !== null && (dir === "__all__" || state.directionById.has(dir))) state.network.direction = dir;
@@ -1634,6 +1975,7 @@ function initNetworkPageCommon({ mapView = false } = {}) {
       if (!option) return;
       suggestions.hidden = true;
       state.network.authorKey = option.dataset.authorKey;
+      state.network.collabPage = 1;
       saveNetworkURL();
       renderNetwork();
     };
@@ -1647,59 +1989,128 @@ function initNetworkPageCommon({ mapView = false } = {}) {
     if (!chip) return;
     state.network.direction = chip.dataset.networkDirection;
     state.network.authorKey = null;
+    state.network.collabPage = 1;
     renderNetworkDirectionChips();
     renderNetwork();
     saveNetworkURL();
   };
-  if (mapView) {
-    document.querySelectorAll("[data-network-view]").forEach(button => {
-      button.onclick = () => {
-        state.network.view = button.dataset.networkView;
-        document.querySelectorAll("[data-network-view]").forEach(other =>
-          other.setAttribute("aria-pressed", String(other === button)));
-        renderNetwork();
-      };
-    });
-  }
-  q("#network").onclick = event => {
+  const root = q("#network");
+  if (!root) return;
+  const openAuthor = key => {
+    state.network.authorKey = key;
+    state.network.collabPage = 1;
+    saveNetworkURL();
+    renderNetwork();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  root.onclick = event => {
+    const pageBtn = event.target.closest("[data-collab-page]");
+    if (pageBtn && !pageBtn.disabled) {
+      state.network.collabPage = Number(pageBtn.dataset.collabPage);
+      renderNetwork();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const toggle = event.target.closest("[data-tree-toggle]");
+    if (toggle) {
+      const key = toggle.dataset.treeToggle;
+      const openSet = state.network.treeOpen || (state.network.treeOpen = new Set());
+      const closedSet = state.network.treeClosed || (state.network.treeClosed = new Set());
+      if (toggle.getAttribute("aria-expanded") === "true") { openSet.delete(key); closedSet.add(key); }
+      else { closedSet.delete(key); openSet.add(key); }
+      renderNetwork();
+      return;
+    }
+    const bulk = event.target.closest("[data-tree-all]");
+    if (bulk) {
+      const openSet = state.network.treeOpen || (state.network.treeOpen = new Set());
+      const closedSet = state.network.treeClosed || (state.network.treeClosed = new Set());
+      const { forest } = buildCollaborationForest(state.network.direction);
+      const cardSet = state.network.treeCards || (state.network.treeCards = new Set());
+      if (bulk.dataset.treeAll === "open") {
+        forest.forEach(tree => cardSet.add(tree.root));
+      } else {
+        cardSet.clear();
+        openSet.clear();
+        closedSet.clear();
+      }
+      renderNetwork();
+      return;
+    }
     if (event.target.closest("[data-back-hubs]")) {
       state.network.authorKey = null;
       saveNetworkURL();
       renderNetwork();
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    const node = event.target.closest("[data-author-key]");
-    if (node) {
-      if (NETWORK_PAGE) {
-        state.network.authorKey = node.dataset.authorKey;
-        saveNetworkURL();
-        renderNetwork();
-      } else {
-        const target = new URLSearchParams();
-        if (state.network.direction !== "__all__") target.set("direction", state.network.direction);
-        target.set("author", node.dataset.authorKey);
-        window.open(`network.html?${target}`, "_blank", "noopener");
-      }
-      return;
-    }
+    const jump = event.target.closest("[data-author-jump]");
+    if (jump) { openAuthor(jump.dataset.authorJump); return; }
     const paperNode = event.target.closest("[data-paper-detail]");
     if (paperNode) showPaperDetail(paperNode.dataset.paperDetail);
-    const instNode = event.target.closest("[data-inst]");
-    if (instNode) location.href = instHref(instNode.dataset.inst);
   };
+  root.onkeydown = event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const jump = event.target.closest("[data-author-jump]");
+    if (!jump) return;
+    event.preventDefault();
+    openAuthor(jump.dataset.authorJump);
+  };
+  root.addEventListener("toggle", event => {
+    const details = event.target.closest("[data-tree-card]");
+    if (!details) return;
+    const cardSet = state.network.treeCards || (state.network.treeCards = new Set());
+    if (details.open) cardSet.add(details.dataset.treeCard); else cardSet.delete(details.dataset.treeCard);
+  }, true);
   const scholar = q("#scholarCard");
   if (scholar) scholar.onclick = event => {
     const paperNode = event.target.closest("[data-paper-detail]");
     if (paperNode) showPaperDetail(paperNode.dataset.paperDetail);
   };
-  const panel = q("#authorPanel");
-  if (panel && mapView) panel.onclick = event => {
-    const paperNode = event.target.closest("[data-paper-detail]");
-    if (paperNode) showPaperDetail(paperNode.dataset.paperDetail);
+}
+function initGenealogy() { initNetworkPageCommon(); }
+function initNetworkPage() { initNetworkPageCommon(); }
+
+/* ── 合作地图页（map.html） ── */
+function initMapPage() {
+  loadGeoData().then(() => {
+    const params = new URLSearchParams(location.search);
+    const dir = params.get("direction");
+    if (dir !== null && (dir === "__all__" || state.directionById.has(dir))) state.network.direction = dir;
+    const country = params.get("country");
+    if (country) state.network.mapCountry = country.toUpperCase();
+    renderMapDirectionChips();
+    renderMapPage();
+  }).catch(error => {
+    console.error("Geo data load failed", error);
+    const hint = q("#genealogyHint");
+    if (hint) hint.textContent = "合作地图数据加载失败。";
+  });
+  const chips = q("#mapDirections");
+  if (chips) chips.onclick = event => {
+    const chip = event.target.closest("[data-map-direction]");
+    if (!chip) return;
+    state.network.direction = chip.dataset.mapDirection;
+    state.network.mapCountry = null;
+    const params = new URLSearchParams(location.search);
+    if (state.network.direction !== "__all__") params.set("direction", state.network.direction);
+    else params.delete("direction");
+    params.delete("country");
+    history.replaceState(null, "", `map.html${params.size ? `?${params}` : ""}`);
+    renderMapDirectionChips();
+    renderMapPage();
   };
 }
-function initGenealogy() { initNetworkPageCommon({ mapView: true }); }
-function initNetworkPage() { initNetworkPageCommon({ mapView: false }); }
+function renderMapDirectionChips() {
+  const direction = state.network.direction;
+  const payload = state.network.countryStats;
+  const chips = [`<button type="button" class="chip${direction === "__all__" ? " active" : ""}" data-map-direction="__all__">全部方向<small>${(payload?.directions.__all__?.papers || 0).toLocaleString()}</small></button>`];
+  state.data.directions.forEach(item => {
+    const papers = payload?.directions[item.id]?.papers || 0;
+    chips.push(`<button type="button" class="chip${direction === item.id ? " active" : ""}" data-map-direction="${esc(item.id)}">${esc(item.name)}<small>${papers.toLocaleString()}</small></button>`);
+  });
+  q("#mapDirections").innerHTML = chips.join("");
+}
 
 /* ── 趋势页事件 ── */
 function initTrendsPage() {
@@ -1738,12 +2149,18 @@ async function load() {
     state.data = data;
     state.byPaper = new Map(data.papers.map(p => [p.id, p]));
     state.directionById = new Map(data.directions.map(d => [d.id, d]));
-    if (PAGE === "sources") renderSourceContent();
+    if (PAGE === "sources") await renderSourceContent();
     await loadPaperAuthors();
     if (PAGE === "home") {
       q("#homePaperCount").textContent = data.meta.papers.toLocaleString();
       q("#homeDirectionCount").textContent = data.meta.direction_count.toLocaleString();
+      q("#homeAwardCount").textContent = (data.meta.awarded_papers || 0).toLocaleString();
       q("#homeYearRange").textContent = `${data.meta.paper_years[0]}–${data.meta.paper_years.at(-1)}`;
+      const confCounts = {};
+      data.papers.forEach(p => { confCounts[p.conference] = (confCounts[p.conference] || 0) + 1; });
+      document.querySelectorAll("[data-conf-count]").forEach(el => {
+        el.textContent = `${(confCounts[el.dataset.confCount] || 0).toLocaleString()} 篇`;
+      });
       renderDirectionTopicCards();
     }
     if (PAGE === "directions") renderDirectionRows();
@@ -1759,6 +2176,7 @@ async function load() {
     }
     if (PAGE === "genealogy") initGenealogy();
     if (PAGE === "network") initNetworkPage();
+    if (PAGE === "map") initMapPage();
     if (PAGE === "direction") initDirectionPage();
     if (PAGE === "author") initAuthorPage();
     if (PAGE === "institution") initInstitutionPage();

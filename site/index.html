@@ -8,7 +8,7 @@
   <title>Awesome Security Papers · 安全四大会论文方向库</title>
   <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body data-page="home">
   <header class="topbar">
@@ -26,31 +26,33 @@
   <main class="home-layout">
     <section class="hero home-hero">
       <h1>安全四大会论文：<span>研究与发现</span></h1>
-      <p class="hero-sub">本站整理了 2016–2026 年安全四大会的论文数据，包括标题、摘要、作者、署名单位和论文链接。你可以按方向检索论文，查看各领域的年度变化，以及作者和机构之间的合作关系。</p>
+      <p class="hero-sub">按研究方向组织安全四大会的论文，每篇论文的摘要、作者与署名单位、DOI、获奖记录和概览图均标注来源。</p>
       <div class="home-hero-details">
         <div class="home-hero-links">
           <div class="hero-actions home-actions">
             <a class="primary" href="library.html">检索论文 <span aria-hidden="true">↗</span></a>
-            <a class="ghost" href="directions.html">研究方向 <span aria-hidden="true">↗</span></a>
+            <a class="ghost" href="directions.html">浏览研究方向 <span aria-hidden="true">↗</span></a>
+            <a class="ghost" href="trends.html">年度趋势</a>
           </div>
           <dl class="home-stats" aria-label="数据规模">
-            <div><dt>篇论文</dt><dd id="homePaperCount">—</dd></div>
+            <div><dt>收录论文</dt><dd id="homePaperCount">—</dd></div>
             <div><dt>研究方向</dt><dd id="homeDirectionCount">—</dd></div>
-            <div><dt>发表年份</dt><dd id="homeYearRange">—</dd></div>
+            <div><dt>获奖论文</dt><dd id="homeAwardCount">—</dd></div>
+            <div><dt>时间跨度</dt><dd id="homeYearRange">—</dd></div>
           </dl>
         </div>
         <div class="conference-cards" aria-label="收录会议">
           <a class="conference-card" href="library.html?conference=IEEE%20S%26P">
-            <strong>IEEE S&amp;P</strong><span>IEEE Symposium on Security and Privacy</span><span class="conference-card-arrow" aria-hidden="true">↗</span>
+            <strong>IEEE S&amp;P</strong><span>IEEE Symposium on Security and Privacy</span><small class="conference-card-count" data-conf-count="IEEE S&amp;P">—</small><span class="conference-card-arrow" aria-hidden="true">↗</span>
           </a>
           <a class="conference-card" href="library.html?conference=ACM%20CCS">
-            <strong>ACM CCS</strong><span>ACM Conference on Computer and Communications Security</span><span class="conference-card-arrow" aria-hidden="true">↗</span>
+            <strong>ACM CCS</strong><span>ACM Conference on Computer and Communications Security</span><small class="conference-card-count" data-conf-count="ACM CCS">—</small><span class="conference-card-arrow" aria-hidden="true">↗</span>
           </a>
           <a class="conference-card" href="library.html?conference=USENIX%20Security">
-            <strong>USENIX Security</strong><span>USENIX Security Symposium</span><span class="conference-card-arrow" aria-hidden="true">↗</span>
+            <strong>USENIX Security</strong><span>USENIX Security Symposium</span><small class="conference-card-count" data-conf-count="USENIX Security">—</small><span class="conference-card-arrow" aria-hidden="true">↗</span>
           </a>
           <a class="conference-card" href="library.html?conference=NDSS">
-            <strong>NDSS</strong><span>Network and Distributed System Security Symposium</span><span class="conference-card-arrow" aria-hidden="true">↗</span>
+            <strong>NDSS</strong><span>Network and Distributed System Security Symposium</span><small class="conference-card-count" data-conf-count="NDSS">—</small><span class="conference-card-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
@@ -67,8 +69,8 @@
     </section>
   </main>
 
-  <script src="preferences.js?v=5"></script>
+  <script src="preferences.js?v=8"></script>
   <script src="data-model.js?v=9"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

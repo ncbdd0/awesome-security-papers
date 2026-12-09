@@ -1,0 +1,44 @@
+{
+ "generated_at": "2026-12-09",
+ "source": "补充采集数据集_摘要与DOI官方页_20261209.zip",
+ "link_fixes": {
+  "total": 6007,
+  "doi": 1899,
+  "url": 4115,
+  "doi_preprint": 673,
+  "doi_by_source": {
+   "arxiv_title(1.00)": 666,
+   "openalex_search(1.00)": 367,
+   "openalex_search(0.91)": 1,
+   "arxiv_title(0.86)": 3,
+   "openalex_search(0.86)": 1,
+   "openalex_search(0.89)": 1,
+   "crossref(1.00)": 248,
+   "arxiv_title(0.87)": 1,
+   "crossref(0.86)": 1,
+   "arxiv_title(0.88)": 1,
+   "arxiv_title(0.92)": 1,
+   "crossref(0.89)": 1,
+   "arxiv_title(0.89)": 1,
+   "crossref_ndss(1.00)": 589,
+   "crossref_ndss(0.94)": 1,
+   "crossref_ndss(0.92)": 3,
+   "crossref_ndss(0.87)": 1,
+   "crossref_ndss(0.90)": 1,
+   "crossref_ndss(0.91)": 1,
+   "crossref_ndss(0.93)": 1,
+   "crossref_ndss(0.86)": 1,
+   "prior_supplement": 8
+  },
+  "url_by_source": {
+   "crossref": 4107,
+   "missing_both_supplement": 8
+  }
+ },
+ "abstract_fixes": {
+  "added": 2,
+  "updated": 51,
+  "skipped": 341,
+  "total_fixes": 1515
+ }
+}

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1e40af">
+  <meta name="theme-color" content="#faf9f5">
   <meta name="robots" content="noindex">
-  <title>合作网络 · Awesome Security Papers</title>
+  <title>学者合作列表 · Awesome Security Papers</title>
   <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body data-page="network">
   <header class="topbar">
@@ -25,26 +25,26 @@
 
   <main class="network-page">
     <section class="hero compact">
-      <h1>合作网络：<span>作者关系</span></h1>
+      <h1>合作列表：<span>按合著次数排序</span></h1>
     </section>
 
     <section class="genealogy">
       <div class="genealogy-controls-row">
         <div class="genealogy-row">
-          <a class="ghost small" href="genealogy.html">← 返回缩略视图</a>
-          <div id="networkDirections" class="direction-chips" aria-label="按方向筛选网络"></div>
+          <a class="ghost small" href="genealogy.html">← 返回作者与合作</a>
+          <div id="networkDirections" class="direction-chips" aria-label="按方向筛选"></div>
         </div>
         <div class="genealogy-search">
-          <label class="search"><img src="assets/icons/search.svg" alt=""><input id="authorSearch" type="search" placeholder="搜索作者，以其为中心展开合作网络" aria-label="搜索作者"></label>
+          <label class="search"><img src="assets/icons/search.svg" alt=""><input id="authorSearch" type="search" placeholder="搜索作者，切换中心学者" aria-label="搜索作者"></label>
           <div id="authorSuggestions" class="author-suggestions" role="listbox" hidden></div>
         </div>
       </div>
-      <p id="genealogyHint" class="library-count">加载合作网络数据中…</p>
+      <p id="genealogyHint" class="genealogy-hint">加载作者数据中…</p>
       <div class="network-layout network-layout-wide">
         <div id="network" class="network-canvas"></div>
         <aside id="scholarCard" class="scholar-card-slot" hidden></aside>
       </div>
-      <div id="genealogyEmpty" class="empty" hidden><h3>未选择方向或作者</h3><p>上方选择一个研究方向查看合作网络，或搜索作者以其为中心展开。</p></div>
+      <div id="genealogyEmpty" class="empty" hidden><h3>未选择作者</h3><p>在上方搜索作者，或从作者与合作页的排行进入。</p></div>
     </section>
   </main>
 
@@ -53,8 +53,8 @@
     <div id="paperDetail"></div>
   </dialog>
 
-  <script src="preferences.js?v=5"></script>
+  <script src="preferences.js?v=8"></script>
   <script src="data-model.js?v=9"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

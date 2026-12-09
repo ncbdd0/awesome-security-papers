@@ -7,7 +7,7 @@
   <title>研究方向 · Awesome Security Papers</title>
   <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body data-page="direction">
   <header class="topbar">
@@ -33,11 +33,18 @@
     <section class="dp-section direction-analysis" aria-label="年度趋势与会议分布">
       <div class="direction-analysis-grid">
         <div class="direction-trend-column">
-          <div class="section-head"><h2>年度趋势</h2></div>
+          <div class="section-head">
+            <h2>年度趋势</h2>
+            <div class="view-switch" role="group" aria-label="切换指标">
+              <button type="button" class="view-switch-button active" data-dir-metric="papers" aria-pressed="true">发文量</button>
+              <button type="button" class="view-switch-button" data-dir-metric="authors" aria-pressed="false">学者数</button>
+              <button type="button" class="view-switch-button" data-dir-metric="institutions" aria-pressed="false">机构数</button>
+            </div>
+          </div>
           <section id="dpTrend" class="trend-panel" aria-label="年度趋势"></section>
         </div>
         <div class="direction-conference-column">
-          <div class="section-head"><h2>会议分布 <small>2021–2025</small></h2></div>
+          <div class="section-head"><h2>会议分布 <small id="dpConfYearNote">点击年份查看该年四大会分布</small></h2></div>
           <div id="dpConferences" class="dp-conferences"></div>
         </div>
       </div>
@@ -62,8 +69,8 @@
     <div id="paperDetail"></div>
   </dialog>
 
-  <script src="preferences.js?v=5"></script>
+  <script src="preferences.js?v=8"></script>
   <script src="data-model.js?v=9"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=21"></script>
 </body>
 </html>

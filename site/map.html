@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>合作地图 · Awesome Security Papers</title>
+  <link rel="icon" href="assets/icons/book-open.svg" type="image/svg+xml">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("asp-theme") === "dark" ? "dark" : "light"; } catch (_) {}</script>
+  <link rel="stylesheet" href="styles.css?v=28">
+</head>
+<body data-page="map">
+  <header class="topbar">
+    <a class="brand" href="./"><strong>Awesome Security Papers</strong></a>
+    <nav class="topnav" aria-label="站点导航">
+      <a href="./" data-nav="home">首页</a>
+      <a href="directions.html" data-nav="directions">研究方向</a>
+      <a href="library.html" data-nav="library">论文库</a>
+      <a href="trends.html" data-nav="trends">年度趋势</a>
+      <a href="genealogy.html" data-nav="genealogy" class="active">作者与合作</a>
+      <a href="sources.html" data-nav="sources">数据来源</a>
+    </nav>
+  </header>
+
+  <main class="map-page">
+    <section class="hero compact">
+      <h1>合作地图：<span>国家发文分布</span></h1>
+      <p class="hero-sub">地图按论文署名机构所在的国家着色，颜色越深表示该国参与的论文越多。点击任意国家，右侧显示该国的发文数、跨国合作论文数、机构数与逐年分布。</p>
+    </section>
+
+    <section class="genealogy">
+      <div class="genealogy-row map-chips-row">
+        <div id="mapDirections" class="direction-chips" aria-label="按方向筛选地图"></div>
+        <a class="ghost small" href="genealogy.html">← 返回作者与合作</a>
+      </div>
+      <p id="genealogyHint" class="genealogy-hint">加载世界轮廓与国家统计中…</p>
+      <div id="network" class="map-canvas-host"></div>
+    </section>
+  </main>
+
+  <script src="preferences.js?v=8"></script>
+  <script src="data-model.js?v=9"></script>
+  <script src="app.js?v=21"></script>
+</body>
+</html>

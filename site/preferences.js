@@ -4,6 +4,7 @@
   const translations = {
     "首页": "Home", "研究方向": "Topics", "论文库": "Papers", "年度趋势": "Trends", "作者与合作": "Authors & collaborations", "数据来源": "Sources",
     "站点导航": "Site navigation", "安全四大会论文：": "Security papers: ", "研究与发现": "Research & discovery",
+    "按研究方向组织安全四大会的论文，每篇论文的摘要、作者与署名单位、DOI、获奖记录和概览图均标注来源。": "Papers from the four major security conferences, organized by research topic, with abstracts, authors, affiliations, DOIs, award records and overview figures each linked to their source.",
     "本站整理了 2016–2026 年安全四大会的论文数据，包括标题、摘要、作者、署名单位和论文链接。你可以按方向检索论文，查看各领域的年度变化，以及作者和机构之间的合作关系。": "A collection of papers from the four major security conferences, 2016–2026, with titles, abstracts, authors, affiliations and links. Browse research topics, explore publication trends, and discover collaborations between authors and institutions.",
     "收录会议": "Included conferences", "检索论文": "Browse papers", "篇论文": "papers", "研究方向总览": "Research topics", "查看全部方向": "View all topics",
     "软件与系统安全": "Software & systems security", "网络与应用安全": "Network & application security", "密码与隐私": "Cryptography & privacy", "AI 与模型安全": "AI & model security", "视觉、语音与多媒体": "Vision, speech & multimedia", "物联网与场景安全": "IoT & applied security", "人因与安全治理": "Human factors & governance",
@@ -25,6 +26,90 @@
   });
   Object.assign(translations, {
     "机构": "Institution", "个年份跨度": "years covered", "个方向标签": "research topics", "位合作者": "co-authors", "主要方向": "Main topics", "主要合作者": "Main collaborators", "末位": "Last author", "一作": "First author", "加载署名单位轨迹": "Load affiliation history", "篇论文（含该机构署名）": "papers listing this institution", "家合作机构（≥1 篇共享署名）": "partner institutions (≥1 shared paper)", "合作最多的机构": "Top partner institutions", "高频署名作者": "Frequent authors", "分年论文数": "Papers by year", "机构画像": "Institution profile", "作者画像": "Author profile", "未找到机构": "Institution not found", "机构按 ROR ID 或清洗后的规范名聚合。": "Institutions are grouped by ROR ID or normalized name.", "作者目录按 OpenAlex ID 或规范化姓名聚合。": "Authors are grouped by OpenAlex ID or normalized name.", "去合作地图查看机构 →": "Explore institutions on the collaboration map →", "去合作网络搜索作者 →": "Search authors in the collaboration network →"
+  });
+  Object.assign(translations, {
+    // 作者与合作：发文排行 + 合著节点树
+    "作者与合作：": "Authors & collaborations: ",
+    "发文排行与合著关系": "Publication ranking & co-authorship",
+    "发文排行与合著树": "Publication ranking & co-authorship tree",
+    "合著节点树": "Co-authorship tree",
+    "合作节点树": "Co-authorship tree",
+    "发文量排行": "Publication ranking",
+    "按该方向论文数排序，取前 30 位；数字为该方向内署名论文数。": "Ranked by papers in this topic, top 30. Numbers are papers in this topic.",
+    "位作者在该方向署名 ≥2 篇 · 排行取前 30 位 · 合著树取前 40 位各成一棵": "authors with at least two papers in this topic · top 30 ranked · top 40 each get a tree",
+    "点击作者名查看他的全部合作者列表（按合著次数排序）。节点数字为该方向内的署名论文数。": "Select an author to see all their collaborators, ordered by number of co-authored papers. Numbers are papers in this topic.",
+    "每棵树以一位高产作者为根：第一层是他的主要合作者，第二层是那些合作者的主要合作者，通常对应同一课题组。展开是逐层的，不会一次铺满。": "Each tree is rooted at a prolific author. The first level holds their main collaborators; the second level holds those collaborators' main collaborators, usually the same group. Expansion is one level at a time.",
+    "展开全部树": "Expand all trees",
+    "全部收起": "Collapse all",
+    "位合作者": "collaborators",
+    "暂无稳定合作者": "no stable collaborators yet",
+    "篇 ·": "papers ·",
+    "树根": "root",
+    "与该树上级作者的合著论文数": "Co-authored papers with the parent node in this tree",
+    "合著": "Co-authored",
+    "展开": "Expand",
+    "收起": "Collapse",
+    "查看": "View",
+    "的完整合作者列表 →": "'s full collaborator list →",
+    "的合作者列表": "'s collaborator list",
+    "打开合作地图 ↗": "Open collaboration map ↗",
+    "地图在新页面打开，点击国家查看发文数": "The map opens in a new tab; select a country to see its paper count",
+    "按方向筛选": "Filter by topic",
+    "搜索作者，打开他的合作者列表": "Search for an author to open their collaborator list",
+    "搜索作者，切换中心学者": "Search for an author to switch the centre",
+    "加载作者数据中…": "Loading author data…",
+    "合作网络数据加载失败。": "Could not load collaboration data.",
+    "返回作者与合作": "Back to authors & collaborations",
+    "返回总览": "Back to overview",
+    "完整作者画像 →": "Full author profile →",
+    "学者合作列表": "Collaborator list",
+    "按合著次数排序": "Ordered by co-authored papers",
+    "合作者（按合著次数）": "Collaborators (by co-authored papers)",
+    "人 · 点击展开合著论文": "people · select to expand co-authored papers",
+    "该方向下没有其他合作者。": "No other collaborators in this topic.",
+    "其论文（最近": "Their papers (latest",
+    "篇）": ")",
+    "（多次合作）": " (repeated collaboration)",
+    "该作者全部": "author total",
+    "查看他的合作列表 →": "View their collaborator list →",
+    "作者画像": "Author profile",
+    "暂无记录": "No records",
+    "返回": "Back",
+    "核心网络": "core network",
+    // 合作地图页
+    "合作地图：": "Collaboration map: ",
+    "国家发文分布": "Papers by country",
+    "地图按论文署名机构所在的国家着色，颜色越深表示该国参与的论文越多。点击任意国家，右侧显示该国的发文数、跨国合作论文数、机构数与逐年分布。": "The map colours countries by the affiliations listed on papers; darker means more papers. Select a country to see its paper count, international collaborations, institutions and yearly distribution.",
+    "加载世界轮廓与国家统计中…": "Loading world outlines and country statistics…",
+    "合作地图数据加载失败。": "Could not load map data.",
+    "点击地图或右侧列表查看该国发文数": "select a country on the map or in the list",
+    "点击地图上的任意国家": "Select any country on the map",
+    "尚未选择国家": "No country selected",
+    "或从右侧排行里选一个，查看该国在该方向的发文数、跨国合作论文数、机构数与逐年分布。": "or pick one from the ranking to see paper counts, international collaborations, institutions and yearly distribution.",
+    "当前方向没有该国的论文记录": "No papers from this country in this topic",
+    "可以切换到“全部方向”再看。": "Try switching to all topics.",
+    "国家/地区": "Country/region",
+    "国家/地区发文量排行": "Countries by paper count",
+    "相对最高国家的": "of the top country",
+    "发文数": "Papers",
+    "跨国合作": "International",
+    "机构数": "Institutions",
+    "逐年发文": "Papers by year",
+    "主要机构": "Top institutions",
+    "暂无年份分布": "No yearly data",
+    "暂无机构明细": "No institution details",
+    "论文按署名机构所在国家计入，一篇论文可同时计入多个国家。当前方向共": "Papers are counted by the country of each listed affiliation; one paper can count for several countries. In this topic,",
+    "篇论文有可定位的国家信息。": "papers have a locatable country.",
+    "颜色越深表示该国参与的论文越多（对数色阶）": "Darker means more papers (log scale)",
+    "全部方向": "All topics"
+  });
+  Object.assign(translations, {
+    "作者与合作：": "Authors & collaborations: ",
+    "先看哪个方向产出最多的人，再看这些人彼此怎么合作。排行榜给出该方向的发文量高位作者，节点树把合著关系展开成可折叠的层级；点任意作者名，进入他的合作者列表。机构之间的跨国合作单独放在合作地图里。": "Start with who publishes most in a topic, then see how they work together. The ranking shows the most prolific authors; the tree expands their co-authorship into foldable levels. Select any name to open their collaborator list. Cross-country collaboration between institutions lives on the collaboration map.",
+    "上方选择一个研究方向，或搜索作者打开其合作者列表。": "Pick a topic above, or search for an author to open their collaborator list.",
+    "地图按论文署名机构所在的国家着色，颜色越深表示该国参与的论文越多。点击任意国家，右侧显示该国的发文数、跨国合作论文数、机构数与逐年分布。": "Countries are shaded by the affiliations listed on papers; darker means more papers. Select a country to see its paper count, international collaborations, institutions and yearly distribution.",
+    "未选择作者": "No author selected",
+    "在上方搜索作者，或从作者与合作页的排行进入。": "Search for an author above, or enter from the ranking on the authors page."
   });
   const regionNames = new Map([["中国大陆", "China"], ["中国香港", "Hong Kong"], ["中国澳门", "Macao"], ["中国台湾", "Taiwan"], ["地区待识别", "Region unknown"]]);
   try {
@@ -72,7 +157,41 @@
         .replace(/^被引 (\d+)$/, "Cited $1")
         .replace(/^获奖论文（(\d+) 篇）$/, "Award-winning papers ($1)")
         .replace(/^(\d[\d,]*)–(\d[\d,]*) \/ (\d[\d,]*) 篇 · 第 (\d+)\/(\d+) 页$/, "$1–$2 / $3 papers · Page $4/$5")
-        .replace(/^数据快照 (.+) · 整理 (.+)$/, "Data snapshot $1 · Compiled $2");
+        .replace(/^数据快照 (.+) · 整理 (.+)$/, "Data snapshot $1 · Compiled $2")
+        .replace(/^(\S+?)：发文排行与合著树$/, (match, name) => `${translations[name] || name}: publication ranking & co-authorship tree`)
+        .replace(/^(\d[\d,]*) 位作者在该方向署名 ≥2 篇 · 排行取前 (\d+) 位 · 合著树取前 (\d+) 位各成一棵$/, "$1 authors with at least two papers in this topic · top $2 ranked · top $3 each get a tree")
+        .replace(/^(\d[\d,]*) authors with at least two papers in this topic · 排行取前 (\d+) 位 · 合著树取前 (\d+) 位各成一棵$/, "$1 authors with at least two papers · top $2 ranked · top $3 get trees")
+        .replace(/^(\d+) 篇 · (\d+) 位合作者$/, "$1 papers · $2 collaborators")
+        .replace(/^(\d+) 篇 · 暂无稳定合作者$/, "$1 papers · no stable collaborators yet")
+        .replace(/^合著 (\d+)$/, "Co-authored $1")
+        .replace(/^查看 (.+) 的完整合作者列表 →$/, "View $1's full collaborator list →")
+        .replace(/^(\S+?) · 合著节点树$/, (match, name) => `${translations[name] || name} · co-authorship tree`)
+        .replace(/^(\S+?) · 发文量排行$/, (match, name) => `${translations[name] || name} · publication ranking`)
+        .replace(/^根节点是该合作团体里合作面最广的作者.*$/, "The root is the most connected author in that group; ×N is the number of co-authored papers with the parent node.")
+        .replace(/^(\d[\d,]*) 篇论文 · 一作 (\d+) · 末位 (\d+) · 通讯标注 (\d+) · 合作者 (\d+) 人（其中合著 ≥2 篇 (\d+) 人）$/, "$1 papers · $2 first-author · $3 last-author · $4 corresponding-marked · $5 collaborators ($6 with two or more co-authored papers)")
+        .replace(/^(\S+)：(\d+) 篇论文 · 一作 (\d+) · 末位 (\d+) · 通讯标注 (\d+) · 合作者 (\d+) 人（其中合著 ≥2 篇 (\d+) 人）$/, "$1: $2 papers · $3 first-author · $4 last-author · $5 corresponding · $6 collaborators ($7 with 2+ co-authored papers)")
+        .replace(/^合著 (\d+) 篇（多次合作） · 该作者全部 (\d+) 篇$/, "Co-authored $1 papers (repeated) · $2 papers in total")
+        .replace(/^合著 (\d+) 篇 · 该作者全部 (\d+) 篇$/, "Co-authored $1 papers · $2 papers in total")
+        .replace(/^点击地图或右侧列表查看该国发文数$/, "select a country on the map or in the list")
+        .replace(/^(\S+)：([\d,]+) 篇论文 · (\d+) 个国家\/地区 · 点击地图或右侧列表查看该国发文数$/, "$1: $2 papers · $3 countries · select a country on the map or in the list")
+        .replace(/^(\S+) · 点击筛选该年份$/, "$1 · select to filter this year")
+        .replace(/^(\d+) 篇$/, "$1 papers")
+        .replace(/^其论文（最近 (\d+) 篇）$/, "Their papers (latest $1)")
+        .replace(/^合作者（按合著次数）$/, "Collaborators (by co-authored papers)")
+        .replace(/^(\d+) 人 · 点击展开合著论文$/, "$1 people · select to expand co-authored papers")
+        .replace(/^相对最高国家的 (\d+)%$/, "$1% of the top country")
+        .replace(/^全部方向：([\d,]+) 篇论文 · (\d+) 个国家\/地区 · 点击地图或右侧列表查看该国发文数$/, "All topics: $1 papers · $2 countries · select a country on the map or in the list")
+        .replace(/^(\S+?)：([\d,]+) 篇论文 · (\d+) 个国家\/地区 · 点击地图或右侧列表查看该国发文数$/, (match, name, papers, countries) => `${translations[name] || name}: ${papers} papers · ${countries} countries · select a country on the map or in the list`)
+        // 动态拼接的中文碎片：整句规则没命中时逐段替换，保证英文模式不夹中文。
+        .replace(/([\d,]+) 位合作者/g, "$1 collaborators")
+        // 通用「N 篇」规则可能已把「篇」换成 papers，因此两种写法都要吃掉。
+        .replace(/([\d,]*)\s*位作者在该方向署名 ≥2 (?:篇|papers)/g, "$1 authors with at least two papers in this topic")
+        .replace(/排行取前 ([\d,]+) 位/g, "top $1 ranked")
+        .replace(/合著树取前 ([\d,]+) 位/g, "top $1 get trees")
+        .replace(/([\d,]+) 个国家\/地区/g, "$1 countries")
+        .replace(/点击地图或右侧列表查看该国发文数/g, "select a country on the map or in the list")
+        .replace(/篇文章/g, "papers")
+        .replace(/([\d,]+) 篇论文/g, "$1 papers");
     }
     return value.replace(trimmed, translated);
   }
